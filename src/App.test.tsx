@@ -4,9 +4,62 @@ import App from "./App";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  window.history.replaceState({}, "", "/");
 });
 
 describe("public website", () => {
+  it("opens the dedicated About route with the full page content", async () => {
+    window.history.replaceState({}, "", "/about");
+    const bootstrap = {
+      settings: {
+        orgNameEn: "Hemophilia Society Dindigul",
+        orgNameTa: "ஹீமோபிலியா சங்கம் திண்டுக்கல்",
+        taglineEn: "Together for a better life",
+        taglineTa: "ஒன்றிணைந்து சிறந்த வாழ்க்கை",
+        phone: "",
+        email: "",
+        addressEn: "",
+        addressTa: "",
+        upiId: "",
+        staticQrImageUrl: "",
+        facebookUrl: "",
+        instagramUrl: "",
+        youtubeUrl: "",
+      },
+      services: [],
+      events: [],
+      announcements: [],
+      gallery: [],
+      pages: [{
+        slug: "about",
+        titleEn: "About us",
+        titleTa: "எங்களைப் பற்றி",
+        bodyEn: "ABOUT US\n\nHEMOPHILIA SOCIETY DINDIGUL (HSD)\n\nWho We Are\n\nFull society content.",
+        bodyTa: "ABOUT US\n\nHEMOPHILIA SOCIETY DINDIGUL (HSD)\n\nWho We Are\n\nFull society content.",
+        extra: null,
+      }],
+    };
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
+      const path = String(input);
+      if (path.includes("/api/membership-types")) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ data: [] }),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        json: async () => ({ data: bootstrap }),
+      });
+    }));
+    render(<App />);
+
+    expect(await screen.findByText(/HEMOPHILIA SOCIETY DINDIGUL \(HSD\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Our Leadership – Committee Members/i)).toBeInTheDocument();
+    expect(screen.getByText(/Join Hands With Us/i)).toBeInTheDocument();
+    expect(document.querySelector("main")).toHaveClass("is-about-route");
+  });
+
   it("renders the home page and primary navigation", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Backend unavailable.")));
     render(<App />);
@@ -41,18 +94,26 @@ describe("public website", () => {
       events: [],
       announcements: [],
       gallery: [],
-      pages: [],
+      pages: [{
+        slug: "about",
+        titleEn: "About us",
+        titleTa: "எங்களைப் பற்றி",
+        bodyEn: "ABOUT US\n\nHEMOPHILIA SOCIETY DINDIGUL (HSD)\n\nWho We Are\n\nSociety content test.",
+        bodyTa: "ABOUT US\n\nHEMOPHILIA SOCIETY DINDIGUL (HSD)\n\nWho We Are\n\nSociety content test.",
+        extra: null,
+      }],
     };
     let donationRequestBody = "";
-    let referenceRequestBody = "";
     const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
       const path = String(input);
       if (path.includes("/api/membership-types")) {
         return Promise.resolve({ ok: true, json: async () => ({ data: [] }) });
       }
-      if (path.includes("/upi-reference")) {
-        referenceRequestBody = String(init?.body || "");
-        return Promise.resolve({ ok: true, json: async () => ({ data: { status: "PENDING_VERIFICATION" } }) });
+      if (path.includes("/refresh-status")) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ data: { status: "PENDING", amountPaise: 0 } }),
+        });
       }
       if (path.includes("/api/donations")) {
         donationRequestBody = String(init?.body || "");
@@ -93,6 +154,8 @@ describe("public website", () => {
     fireEvent.click(continueButton);
 
     expect(await screen.findByRole("img", { name: "UPI donation QR code" })).toHaveAttribute("src", "/uploads/donation-qr.png");
+    expect(screen.getByText(/ABOUT US/i)).toBeInTheDocument();
+    expect(screen.getByText(/Society content test/i)).toBeInTheDocument();
     expect(JSON.parse(donationRequestBody)).toMatchObject({
       donorName: "Asha Kumar",
       email: "asha@example.com",
@@ -101,17 +164,7 @@ describe("public website", () => {
       paymentMethod: "STATIC_UPI",
     });
 
-    const referenceForm = document.querySelector<HTMLFormElement>(".donation-reference-form");
-    if (!referenceForm) throw new Error("UPI reference form was not rendered.");
-    const paymentForm = within(referenceForm);
-    fireEvent.change(paymentForm.getByRole("spinbutton", { name: "செலுத்திய தொகை (₹)" }), { target: { value: "375" } });
-    fireEvent.change(paymentForm.getByRole("textbox", { name: "UPI பரிவர்த்தனை எண் / குறிப்பு" }), { target: { value: "UPI12345" } });
-    fireEvent.click(paymentForm.getByRole("button", { name: /செலுத்திய தொகை மற்றும் குறிப்பை அனுப்பு/i }));
-
-    expect(await screen.findByText(/உங்கள் பரிவர்த்தனை குறிப்பு சரிபார்ப்புக்கு அனுப்பப்பட்டது/i)).toBeInTheDocument();
-    expect(JSON.parse(referenceRequestBody)).toMatchObject({
-      amountPaise: 37500,
-      upiTransactionRef: "UPI12345",
-    });
+    expect(document.querySelector(".donation-reference-form")).not.toBeInTheDocument();
+    expect(screen.getByText(/UPI பரிவர்த்தனை எண்ணை உள்ளிட தேவையில்லை/i)).toBeInTheDocument();
   });
 });

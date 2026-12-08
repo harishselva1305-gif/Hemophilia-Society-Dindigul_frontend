@@ -29,8 +29,8 @@ import {
 import {
   getMembershipTypes,
   getPublicBootstrap,
+  refreshDonationStatus,
   submitDonation,
-  submitDonationUpiReference,
   submitContact,
   submitMembership,
   type DonationPayment,
@@ -59,7 +59,7 @@ const copy = {
     donationSubmit: "Continue to payment",
     donationUnavailable: "UPI donations are not available right now. Please contact the society.",
     donationQrTitle: "Scan to pay with any UPI app",
-    donationTrackingNotice: "This creates a record in Admin > Donations. Pay only after the QR appears, then submit your UPI transaction reference.",
+    donationTrackingNotice: "Enter your donation amount, scan the QR, and pay directly in any UPI app.",
     donationUpiId: "UPI ID",
     donationOpenUpi: "Open UPI app",
     donationRequestNumber: "Donation reference",
@@ -68,7 +68,7 @@ const copy = {
     donationReference: "UPI transaction ID / reference",
     donationSubmitReference: "Submit payment details",
     donationReferenceSuccess: "Thank you. Your payment reference has been sent for verification.",
-    donationCreated: "Scan the QR and enter your chosen amount in your UPI app. After paying, enter the amount and transaction reference below.",
+    donationCreated: "Scan the QR and enter your chosen amount in your UPI app. No UPI transaction reference is needed.",
     donationCopy: "Copy UPI ID",
     donationCopied: "Copied",
     donationPrivacyHint: "Your details are shared only with the society. Choose your donation amount in your UPI app.",
@@ -149,7 +149,7 @@ const copy = {
     donationSubmit: "பணம் செலுத்த தொடரவும்",
     donationUnavailable: "இப்போது UPI நன்கொடை வசதி இல்லை. சங்கத்தைத் தொடர்புகொள்ளுங்கள்.",
     donationQrTitle: "எந்த UPI செயலியிலும் QR-ஐ ஸ்கேன் செய்யுங்கள்",
-    donationTrackingNotice: "இது நிர்வாகப் பக்கத்தின் நன்கொடைகள் பகுதியில் பதிவை உருவாக்கும். QR தோன்றிய பிறகே பணம் செலுத்தி, UPI பரிவர்த்தனை எண்ணைச் சமர்ப்பிக்கவும்.",
+    donationTrackingNotice: "உங்கள் விவரங்களை உள்ளிட்டு, QR-ஐ ஸ்கேன் செய்து எந்த UPI செயலிலும் நேரடியாக பணம் செலுத்துங்கள்.",
     donationUpiId: "UPI ID",
     donationOpenUpi: "UPI செயலியைத் திறக்கவும்",
     donationRequestNumber: "நன்கொடை குறிப்பு எண்",
@@ -158,7 +158,7 @@ const copy = {
     donationReference: "UPI பரிவர்த்தனை எண் / குறிப்பு",
     donationSubmitReference: "செலுத்திய தொகை மற்றும் குறிப்பை அனுப்பு",
     donationReferenceSuccess: "நன்றி. உங்கள் பரிவர்த்தனை குறிப்பு சரிபார்ப்புக்கு அனுப்பப்பட்டது.",
-    donationCreated: "QR-ஐ scan செய்து, UPI செயலியில் விரும்பிய தொகையை உள்ளிடுங்கள். பணம் செலுத்திய பிறகு தொகையையும் பரிவர்த்தனை எண்ணையும் கீழே உள்ளிடுங்கள்.",
+    donationCreated: "QR-ஐ scan செய்து, UPI செயலியில் விரும்பிய தொகையை உள்ளிடுங்கள். UPI பரிவர்த்தனை எண்ணை உள்ளிட தேவையில்லை.",
     donationCopy: "UPI ID நகலெடு",
     donationCopied: "நகலெடுக்கப்பட்டது",
     donationPrivacyHint: "உங்கள் விவரங்கள் சங்கத்துடன் மட்டுமே பகிரப்படும். UPI செயலியில் நன்கொடை தொகையைத் தேர்வு செய்யுங்கள்.",
@@ -291,6 +291,131 @@ const fallbackMembershipTypes: MembershipType[] = [
   { id: "offline-medical-professional", nameEn: "Medical professional", nameTa: "மருத்துவ நிபுணர்", descriptionEn: null, descriptionTa: null },
 ];
 
+const fullAboutContent = `ABOUT US
+
+HEMOPHILIA SOCIETY DINDIGUL (HSD)
+
+Empowering Lives. Promoting Hope. Building a Better Future.
+
+Who We Are
+
+Hemophilia Society Dindigul (HSD) is a registered non-profit organization committed to improving the quality of life of people living with Hemophilia and other bleeding disorders.
+
+For many years, individuals affected by Hemophilia in Dindigul district faced significant challenges in accessing timely and appropriate medical treatment. Many were forced to travel hundreds of kilometres to neighbouring districts for treatment, often experiencing severe pain, physical difficulties and financial hardships. Delays in receiving essential medical care, particularly during emergencies, posed serious risks to their health and well-being.
+
+Recognizing these challenges and understanding the urgent need for local support, a Hemophilia Support Group was established in 2019 under the leadership of Mr. A.KAVIYARASAN, B.Sc., with a vision to ensure that no person affected by Hemophilia should be left without proper medical guidance and support.
+
+With continued dedication and collective efforts, the group was officially registered under the Government of Tamil Nadu in 2023 and evolved into Hemophilia Society Dindigul (HSD).
+
+Today, the Society continues to work towards ensuring timely medical assistance, creating awareness, promoting education and empowering individuals affected by Hemophilia to lead healthier, more independent and dignified lives.
+
+Our Mission
+
+To ensure that every individual affected by Hemophilia has access to timely medical care, proper guidance and necessary support.
+
+We strive to promote awareness, support educational opportunities, facilitate emergency medical assistance and create an inclusive environment where individuals can pursue their goals without being limited by their condition.
+
+Our Vision
+
+To build a society where Hemophilia is never a barrier to education, employment, healthcare or personal development.
+
+We envision a future where every person affected by Hemophilia enjoys equal opportunities, access to quality healthcare, social acceptance and the confidence to live an independent and dignified life.
+
+Our Objectives
+
+• To promote awareness about Hemophilia and other bleeding disorders.
+• To facilitate timely access to appropriate medical treatment.
+• To support patients and their families through guidance and awareness programmes.
+• To encourage education and provide scholarship assistance to deserving students.
+• To coordinate emergency medical and financial assistance whenever possible.
+• To advocate for better healthcare facilities and uninterrupted availability of essential clotting factor medicines.
+• To promote social inclusion, equal opportunities and self-confidence among affected individuals.
+
+Our Activities & Services
+
+1. Medical Guidance & Support
+
+Facilitating access to appropriate medical facilities, treatment guidance and support during medical emergencies.
+
+2. Monthly Awareness Meetings
+
+Conducting regular meetings to educate members about Hemophilia, treatment options, preventive care and healthcare developments.
+
+3. Educational Support & Scholarships
+
+Encouraging students affected by Hemophilia through scholarships and educational assistance to help them continue their studies without interruption.
+
+4. Emergency Medical Assistance
+
+Coordinating support for urgent medical needs and unexpected healthcare expenses to help patients and their families during difficult times.
+
+5. Family & Community Support
+
+Strengthening the support network among patients and families through counselling guidance, awareness and community participation.
+
+Our Journey
+
+• 2019 – The Beginning
+
+  A Hemophilia Support Group was established under the leadership of Mr. A.KAVIYARASAN, B.Sc., to address the healthcare challenges faced by people with Hemophilia in Dindigul district.
+
+• 2023 – Official Registration
+
+  The organization was officially registered under the Government of Tamil Nadu as Hemophilia Society Dindigul.
+
+• Continuous Community Service
+
+  Regular awareness programmes, educational assistance, medical guidance and various welfare initiatives have been carried out for the benefit of members.
+
+• Today – A Stronger Support Network
+
+  With 70 members, the Society continues its mission of improving healthcare access, promoting awareness and creating better opportunities for people affected by Hemophilia.
+
+Our Leadership – Committee Members
+
+The Society's activities and initiatives are guided by a dedicated team committed to the welfare and empowerment of people affected by Hemophilia.
+
+• Mr. A.Kaviyarasan
+• Mrs. G.Parameswari
+• Mr. M.Pravin Selva Prabhu
+• Mr. P.Ayyanar
+• Mr. M.James John Paul
+• Mr. T.Praveen
+• Mr. R.Karthikeyan
+• Dr. T.Kasiviswanathan, Hematologist
+
+Our Strength
+
+2019
+Year of Establishment
+
+2023
+Year of Official Registration
+
+70+
+Registered Members
+
+Ongoing
+Community Welfare Initiatives
+
+Join Hands With Us
+
+We believe that Hemophilia should never define a person's future or limit their dreams.
+
+With timely treatment, proper guidance, educational opportunities and community support, individuals affected by Hemophilia can lead fulfilling, confident and independent lives.
+
+Hemophilia Society Dindigul remains committed to making this vision a reality through collective efforts, compassion and dedicated community service.
+
+We invite individuals, healthcare professionals, institutions, philanthropists, corporate organizations and well-wishers to join hands with us in this mission.
+
+Together, we can make a difference. Together, we can build a better future.
+
+HEMOPHILIA SOCIETY DINDIGUL
+
+Care. Support. Empowerment.
+
+Every Life Matters. Every Effort Counts.`;
+
 const serviceIcons: Record<string, LucideIcon> = {
   "heart-pulse": HeartPulse,
   megaphone: MessageCircle,
@@ -320,6 +445,7 @@ export default function App() {
   const [membershipOptionsLive, setMembershipOptionsLive] = useState(false);
   const [apiUnavailable, setApiUnavailable] = useState(false);
   const t = copy[language];
+  const isAboutRoute = window.location.pathname === "/about";
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -354,6 +480,7 @@ export default function App() {
 
   const settings = bootstrap?.settings;
   const homePage = bootstrap?.pages.find((page) => page.slug === "home");
+  const aboutPage = bootstrap?.pages.find((page) => page.slug === "about");
   const homeExtra = homePage?.extra;
   const services = bootstrap?.services.length ? bootstrap.services : fallbackServices;
   const organizationName =
@@ -363,16 +490,6 @@ export default function App() {
   const heroTitle =
     (language === "ta" ? homeExtra?.heroTitleTa : homeExtra?.heroTitleEn) || t.heroTitle;
   const heroBody = (language === "ta" ? homeExtra?.heroTextTa : homeExtra?.heroTextEn) || t.heroBody;
-  const mission =
-    (language === "ta" ? homeExtra?.missionTa : homeExtra?.missionEn) ||
-    (language === "ta"
-      ? "திண்டுக்கல்லில் ஹீமோபிலியா உள்ளவர்கள் கண்ணியத்துடனும் பராமரிப்புடனும் சமூக ஆதரவுடனும் வாழ உதவுவது."
-      : "To help people with hemophilia in Dindigul live with dignity, care, and community support.");
-  const vision =
-    (language === "ta" ? homeExtra?.visionTa : homeExtra?.visionEn) ||
-    (language === "ta"
-      ? "ஒவ்வொருவரும் சிகிச்சை, தகவல் மற்றும் வாய்ப்பை அடையும் ஒரு மாவட்டம்."
-      : "A district where every person with hemophilia can reach treatment, information, and opportunity.");
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -392,7 +509,7 @@ export default function App() {
       <header className="site-header">
         <div className="container header-inner">
           <a className="brand" href="#home" aria-label={organizationName}>
-            <span className="brand-mark"><HeartPulse size={27} strokeWidth={2.2} /></span>
+            <span className="brand-mark"><img src="/hsd-logo.png" alt="" /></span>
             <span className="brand-copy">
               <strong>{organizationName}</strong>
               <small>{language === "ta" ? settings?.taglineTa || t.footerTagline : settings?.taglineEn || t.footerTagline}</small>
@@ -410,7 +527,7 @@ export default function App() {
           </button>
 
           <nav className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Main navigation">
-            <a href="#about" onClick={closeMenu}>{t.navAbout}</a>
+            <a href="/about" onClick={closeMenu}>{t.navAbout}</a>
             <a href="#services" onClick={closeMenu}>{t.navServices}</a>
             <a href="#updates" onClick={closeMenu}>{t.navStories}</a>
             <a href="#donate" onClick={closeMenu}>{t.navDonate}</a>
@@ -433,7 +550,7 @@ export default function App() {
         </div>
       </header>
 
-      <main>
+      <main className={isAboutRoute ? "is-about-route" : undefined}>
         {apiUnavailable && (
           <div className="container">
             <div className="api-notice" role="status">
@@ -493,25 +610,17 @@ export default function App() {
         </section>
 
         <section className="section about-section" id="about">
-          <div className="container about-grid">
-            <div className="section-heading">
+          <div className="container about-full">
+            <div className="section-heading about-full-heading">
               <div className="eyebrow"><span />{t.aboutLabel}</div>
-              <h2>{t.aboutTitle}</h2>
-              <p>{homePage ? (language === "ta" ? homePage.bodyTa : homePage.bodyEn) : t.aboutBody}</p>
-              <a className="text-link" href="#contact">{t.contactLabel}<ArrowRight size={17} /></a>
             </div>
-            <div className="values-grid">
-              <article className="value-card value-card-red">
-                <span className="value-icon"><Heart size={21} /></span>
-                <span className="value-kicker">01 / {t.mission}</span>
-                <h3>{mission}</h3>
-              </article>
-              <article className="value-card value-card-blue">
-                <span className="value-icon"><ShieldCheck size={21} /></span>
-                <span className="value-kicker">02 / {t.vision}</span>
-                <h3>{vision}</h3>
-              </article>
-            </div>
+            <article className="about-content">
+              {isAboutRoute
+                ? fullAboutContent
+                : aboutPage
+                  ? (language === "ta" ? aboutPage.bodyTa : aboutPage.bodyEn)
+                  : t.aboutBody}
+            </article>
           </div>
         </section>
 
@@ -681,7 +790,7 @@ export default function App() {
       <footer className="site-footer">
         <div className="container footer-main">
           <a className="brand brand-footer" href="#home">
-            <span className="brand-mark"><HeartPulse size={25} /></span>
+            <span className="brand-mark"><img src="/hsd-logo.png" alt="" /></span>
             <span className="brand-copy"><strong>{organizationName}</strong><small>{t.footerTagline}</small></span>
           </a>
           <p>{t.trustBody}</p>
@@ -709,13 +818,28 @@ function DonationForm({
   t: FormCopy;
 }) {
   const [payment, setPayment] = useState<DonationPayment | null>(null);
-  const [transactionReference, setTransactionReference] = useState("");
-  const [paymentAmount, setPaymentAmount] = useState("");
-  const [referenceSent, setReferenceSent] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [referenceBusy, setReferenceBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!payment || payment.status === "SUCCESS") return;
+    const refresh = async () => {
+      try {
+        const updated = await refreshDonationStatus(payment.id, payment.accessToken);
+        setPayment((current) => current ? {
+          ...current,
+          status: updated.status as DonationPayment["status"],
+          amountPaise: updated.amountPaise,
+        } : current);
+      } catch {
+        // Keep polling when the gateway is temporarily unavailable.
+      }
+    };
+    void refresh();
+    const interval = window.setInterval(() => void refresh(), 5000);
+    return () => window.clearInterval(interval);
+  }, [payment?.id, payment?.accessToken, payment?.status]);
 
   async function createDonation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -734,37 +858,11 @@ function DonationForm({
       });
       if (!result.upi) throw new Error(t.donationUnavailable);
       setPayment(result);
-      setTransactionReference("");
-      setPaymentAmount("");
-      setReferenceSent(false);
       formElement.reset();
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : t.formError);
     } finally {
       setBusy(false);
-    }
-  }
-
-  async function sendReference(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!payment || !transactionReference.trim()) return;
-    setError("");
-    const amount = Number(paymentAmount);
-    const amountPaise = Math.round(amount * 100);
-    if (!Number.isFinite(amount) || amount <= 0 || amount > 1_000_000 || Math.abs(amount * 100 - amountPaise) > 0.000001) {
-      setError(t.donationAmountError);
-      return;
-    }
-
-    setReferenceBusy(true);
-    try {
-      await submitDonationUpiReference(payment.id, payment.accessToken, amountPaise, transactionReference.trim());
-      setPayment((current) => current ? { ...current, amountPaise } : current);
-      setReferenceSent(true);
-    } catch (referenceError) {
-      setError(referenceError instanceof Error ? referenceError.message : t.formError);
-    } finally {
-      setReferenceBusy(false);
     }
   }
 
@@ -814,23 +912,8 @@ function DonationForm({
             </button>
           </div>
           {payment.upi?.upiIntent && <a className="donation-upi-link" href={payment.upi.upiIntent}><ExternalLink size={16} />{t.donationOpenUpi}</a>}
-          {referenceSent ? (
-            <p className="donation-result success" role="status"><CheckCircle2 size={17} />{t.donationReferenceSuccess}</p>
-          ) : (
-            <form className="donation-reference-form" onSubmit={sendReference}>
-              <label>{t.donationAmountPaid}
-                <input type="number" inputMode="decimal" min="0.01" max="1000000" step="0.01" value={paymentAmount} onChange={(event) => setPaymentAmount(event.target.value)} required />
-              </label>
-              <label>{t.donationReference}
-                <input value={transactionReference} onChange={(event) => setTransactionReference(event.target.value)} minLength={4} maxLength={80} required />
-              </label>
-              {error && <p className="donation-result error" role="alert">{error}</p>}
-              <button className="button button-red donation-submit" type="submit" disabled={referenceBusy}>
-                {referenceBusy ? (language === "ta" ? "அனுப்புகிறது…" : "Sending…") : t.donationSubmitReference}
-                {!referenceBusy && <ArrowRight size={17} />}
-              </button>
-            </form>
-          )}
+          {payment.status === "SUCCESS" && <p className="donation-result success" role="status"><CheckCircle2 size={17} />Payment successful.</p>}
+          {error && <p className="donation-result error" role="alert">{error}</p>}
         </div>
       )}
     </div>

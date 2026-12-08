@@ -146,6 +146,13 @@ textarea:focus-visible {
   box-shadow: 0 8px 18px rgba(200, 57, 67, 0.2);
 }
 
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
 .brand-copy {
   display: flex;
   min-width: 0;
@@ -663,6 +670,35 @@ textarea:focus-visible {
   background: #fff;
 }
 
+.is-about-route > :not(.about-section) {
+  display: none;
+}
+
+.is-about-route .about-section {
+  min-height: calc(100vh - 172px);
+  padding: 72px 0 100px;
+}
+
+.about-full {
+  max-width: 980px;
+}
+
+.about-full-heading {
+  text-align: center;
+}
+
+.about-full-heading .eyebrow {
+  justify-content: center;
+}
+
+.about-content {
+  margin-top: 32px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.9;
+  white-space: pre-line;
+}
+
 .about-grid {
   display: grid;
   align-items: center;
@@ -689,6 +725,13 @@ textarea:focus-visible {
   color: var(--muted);
   font-size: 13px;
   line-height: 1.95;
+}
+
+.about-section .section-heading > p {
+  white-space: pre-line;
+  max-height: 520px;
+  overflow-y: auto;
+  padding-right: 10px;
 }
 
 .section-heading .text-link {

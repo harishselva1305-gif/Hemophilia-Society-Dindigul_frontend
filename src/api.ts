@@ -331,6 +331,13 @@ export function submitDonation(payload: {
   });
 }
 
+export function refreshDonationStatus(id: string, accessToken: string) {
+  return request<{ status: string; amountPaise: number }>(`/api/donations/${encodeURIComponent(id)}/refresh-status`, {
+    method: "POST",
+    body: JSON.stringify({ accessToken }),
+  });
+}
+
 export function submitDonationUpiReference(id: string, accessToken: string, amountPaise: number, upiTransactionRef: string) {
   return request<{ status: string }>(`/api/donations/${encodeURIComponent(id)}/upi-reference`, {
     method: "POST",

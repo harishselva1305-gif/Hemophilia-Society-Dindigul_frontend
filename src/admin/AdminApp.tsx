@@ -27,7 +27,6 @@ import {
   saveAdminSettings,
   setAdminMemberStatus,
   uploadAdminImage,
-  verifyAdminDonation,
   type AdminDashboard,
   type AdminDonation,
   type AdminMember,
@@ -139,7 +138,7 @@ function LoginPage({
     <div className="admin-login-page">
       <section className="admin-login-story">
         <a className="admin-brand" href="/" aria-label="Hemophilia Society Dindigul home">
-          <span className="admin-brand-mark"><HeartPulse size={25} /></span>
+          <span className="admin-brand-mark"><img src="/hsd-logo.png" alt="" /></span>
           <span><strong>HSD</strong><small>Hemophilia Society Dindigul</small></span>
         </a>
         <div className="admin-login-message">
@@ -279,19 +278,6 @@ function AdminPortal({
     }
   }
 
-  async function reviewDonation(donation: AdminDonation, action: "approve" | "reject") {
-    setWorkingId(donation.id);
-    setError("");
-    try {
-      await verifyAdminDonation(donation.id, action);
-      setRefreshKey((key) => key + 1);
-    } catch (actionError) {
-      setError(actionError instanceof Error ? actionError.message : "Could not review this donation.");
-    } finally {
-      setWorkingId("");
-    }
-  }
-
   async function uploadQr(file: File) {
     setQrUploading(true);
     setSettingsSaved(false);
@@ -330,7 +316,7 @@ function AdminPortal({
       {mobileMenuOpen && <button className="admin-sidebar-scrim" aria-label="Close navigation" onClick={() => setMobileMenuOpen(false)} />}
       <aside className={`admin-sidebar${mobileMenuOpen ? " is-open" : ""}`}>
         <a className="admin-brand admin-brand-sidebar" href="/">
-          <span className="admin-brand-mark"><HeartPulse size={24} /></span>
+          <span className="admin-brand-mark"><img src="/hsd-logo.png" alt="" /></span>
           <span><strong>HSD Admin</strong><small>Society workspace</small></span>
         </a>
         <div className="admin-nav-label">WORKSPACE</div>
@@ -392,10 +378,8 @@ function AdminPortal({
               filter={statusFilter}
               page={pageNumber}
               pageCount={pageCount}
-              workingId={workingId}
               onFilter={(filter) => { setStatusFilter(filter); setPageNumber(1); }}
               onPage={setPageNumber}
-              onReview={reviewDonation}
             />
           )}
           {!loading && page === "settings" && adminSettings && (
@@ -512,31 +496,27 @@ function DonationsSection({
   filter,
   page,
   pageCount,
-  workingId,
   onFilter,
   onPage,
-  onReview,
 }: {
   donations: AdminDonation[];
   filter: string;
   page: number;
   pageCount: number;
-  workingId: string;
   onFilter: (filter: string) => void;
   onPage: (page: number) => void;
-  onReview: (donation: AdminDonation, action: "approve" | "reject") => void;
 }) {
   return (
     <section className="admin-panel">
       <div className="admin-panel-heading admin-panel-heading-wrap">
-        <div><h2>Donation records</h2><p>Review incoming donations and UPI verification requests.</p></div>
+        <div><h2>Donation records</h2><p>View donations received through UPI.</p></div>
         <label className="admin-filter"><span>Status</span>
           <select value={filter} onChange={(event) => onFilter(event.target.value)}>
             <option value="">All statuses</option><option value="PENDING">Pending</option><option value="PENDING_VERIFICATION">Needs verification</option><option value="SUCCESS">Successful</option><option value="FAILED">Failed</option><option value="REFUNDED">Refunded</option>
           </select>
         </label>
       </div>
-      <DonationTable donations={donations} workingId={workingId} onReview={onReview} />
+      <DonationTable donations={donations} />
       <Pagination page={page} pageCount={pageCount} onPage={onPage} />
     </section>
   );
@@ -657,13 +637,9 @@ function MemberTable({
 function DonationTable({
   donations,
   compact = false,
-  workingId = "",
-  onReview,
 }: {
   donations: AdminDonation[];
   compact?: boolean;
-  workingId?: string;
-  onReview?: (donation: AdminDonation, action: "approve" | "reject") => void;
 }) {
   const [expandedId, setExpandedId] = useState("");
   if (!donations.length) return <EmptyState>There are no donations to show.</EmptyState>;
@@ -671,7 +647,7 @@ function DonationTable({
   return (
     <div className="admin-table-wrap">
       <table className="admin-table">
-        <thead><tr><th>Donor</th><th>Reference</th><th>Amount</th><th>Received</th><th>Status</th>{!compact && <><th>Details</th><th>Review</th></>}</tr></thead>
+        <thead><tr><th>Donor</th><th>Reference</th><th>Amount</th><th>Received</th><th>Status</th>{!compact && <th>Details</th>}</tr></thead>
         <tbody>
           {donations.map((donation) => (
             <Fragment key={donation.id}>
@@ -681,17 +657,7 @@ function DonationTable({
                 <td>{donation.amountPaise > 0 ? formatMoney(donation.amountPaise) : "Awaiting amount"}</td>
                 <td>{formatDate(donation.createdAt)}</td>
                 <td><StatusBadge status={donation.status} /></td>
-                {!compact && <>
-                  <td><button className="admin-text-button" type="button" aria-expanded={expandedId === donation.id} onClick={() => setExpandedId((current) => current === donation.id ? "" : donation.id)}>{expandedId === donation.id ? "Hide" : "Full details"}</button></td>
-                  <td>
-                    {donation.status === "PENDING_VERIFICATION" && onReview ? (
-                      <div className="admin-row-actions">
-                        <button className="admin-action-approve" type="button" disabled={workingId === donation.id || donation.amountPaise === 0} title={donation.amountPaise === 0 ? "Waiting for the donor to submit payment details." : undefined} onClick={() => onReview(donation, "approve")}><Check size={14} /> Verify</button>
-                        <button className="admin-action-reject" type="button" disabled={workingId === donation.id} onClick={() => onReview(donation, "reject")}>Reject</button>
-                      </div>
-                    ) : <span className="admin-muted">—</span>}
-                  </td>
-                </>}
+                {!compact && <td><button className="admin-text-button" type="button" aria-expanded={expandedId === donation.id} onClick={() => setExpandedId((current) => current === donation.id ? "" : donation.id)}>{expandedId === donation.id ? "Hide" : "Full details"}</button></td>}
               </tr>
               {!compact && expandedId === donation.id && (
                 <tr className="admin-donation-detail-row">
