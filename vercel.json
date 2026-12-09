@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://hemophilia-society-dindigul-backend-2.onrender.com/api/:path*"
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "https://hemophilia-society-dindigul-backend-2.onrender.com/uploads/:path*"
+    }
+  ]
+}
