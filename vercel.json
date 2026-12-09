@@ -7,6 +7,10 @@
     {
       "source": "/uploads/:path*",
       "destination": "https://hemophilia-society-dindigul-backend-2.onrender.com/uploads/:path*"
+    },
+    {
+      "source": "/about",
+      "destination": "/index.html"
     }
   ]
 }
