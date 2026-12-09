@@ -480,7 +480,6 @@ export default function App() {
 
   const settings = bootstrap?.settings;
   const homePage = bootstrap?.pages.find((page) => page.slug === "home");
-  const aboutPage = bootstrap?.pages.find((page) => page.slug === "about");
   const homeExtra = homePage?.extra;
   const services = bootstrap?.services.length ? bootstrap.services : fallbackServices;
   const organizationName =
@@ -492,6 +491,7 @@ export default function App() {
   const heroBody = (language === "ta" ? homeExtra?.heroTextTa : homeExtra?.heroTextEn) || t.heroBody;
 
   const closeMenu = () => setMenuOpen(false);
+  const sectionHref = (section: string) => `${isAboutRoute ? "/" : ""}#${section}`;
 
   return (
     <>
@@ -508,7 +508,7 @@ export default function App() {
 
       <header className="site-header">
         <div className="container header-inner">
-          <a className="brand" href="#home" aria-label={organizationName}>
+          <a className="brand" href={isAboutRoute ? "/" : "#home"} aria-label={organizationName}>
             <span className="brand-mark"><img src="/hsd-logo.png" alt="" /></span>
             <span className="brand-copy">
               <strong>{organizationName}</strong>
@@ -528,10 +528,10 @@ export default function App() {
 
           <nav className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Main navigation">
             <a href="/about" onClick={closeMenu}>{t.navAbout}</a>
-            <a href="#services" onClick={closeMenu}>{t.navServices}</a>
-            <a href="#updates" onClick={closeMenu}>{t.navStories}</a>
-            <a href="#donate" onClick={closeMenu}>{t.navDonate}</a>
-            <a href="#contact" onClick={closeMenu}>{t.navContact}</a>
+            <a href={sectionHref("services")} onClick={closeMenu}>{t.navServices}</a>
+            <a href={sectionHref("updates")} onClick={closeMenu}>{t.navStories}</a>
+            <a href={sectionHref("donate")} onClick={closeMenu}>{t.navDonate}</a>
+            <a href={sectionHref("contact")} onClick={closeMenu}>{t.navContact}</a>
             <button
               className="language-toggle"
               type="button"
@@ -543,7 +543,7 @@ export default function App() {
             >
               {language === "ta" ? "EN" : "தமிழ்"}
             </button>
-            <a className="button button-small button-red" href="#membership" onClick={closeMenu}>
+            <a className="button button-small button-red" href={sectionHref("membership")} onClick={closeMenu}>
               {t.join} <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           </nav>
@@ -551,6 +551,17 @@ export default function App() {
       </header>
 
       <main className={isAboutRoute ? "is-about-route" : undefined}>
+        {isAboutRoute ? (
+          <section className="section about-section" id="about">
+            <div className="container about-full">
+              <div className="section-heading about-full-heading">
+                <div className="eyebrow"><span />{t.aboutLabel}</div>
+              </div>
+              <article className="about-content">{fullAboutContent}</article>
+            </div>
+          </section>
+        ) : (
+          <>
         {apiUnavailable && (
           <div className="container">
             <div className="api-notice" role="status">
@@ -595,7 +606,7 @@ export default function App() {
               <span className="art-spark art-spark-two">✳</span>
             </div>
           </div>
-          <a className="hero-scroll" href="#about"><ArrowDown size={16} /> Scroll to explore</a>
+          <a className="hero-scroll" href="/about"><ArrowDown size={16} /> Scroll to explore</a>
         </section>
 
         <section className="intro-strip">
@@ -605,22 +616,7 @@ export default function App() {
               <h2>{t.trustTitle}</h2>
               <p>{t.trustBody}</p>
             </div>
-            <a className="round-link" href="#about" aria-label={t.navAbout}><ArrowRight size={20} /></a>
-          </div>
-        </section>
-
-        <section className="section about-section" id="about">
-          <div className="container about-full">
-            <div className="section-heading about-full-heading">
-              <div className="eyebrow"><span />{t.aboutLabel}</div>
-            </div>
-            <article className="about-content">
-              {isAboutRoute
-                ? fullAboutContent
-                : aboutPage
-                  ? (language === "ta" ? aboutPage.bodyTa : aboutPage.bodyEn)
-                  : t.aboutBody}
-            </article>
+            <a className="round-link" href="/about" aria-label={t.navAbout}><ArrowRight size={20} /></a>
           </div>
         </section>
 
@@ -785,16 +781,18 @@ export default function App() {
             <ContactForm language={language} t={t} />
           </div>
         </section>
+          </>
+        )}
       </main>
 
       <footer className="site-footer">
         <div className="container footer-main">
-          <a className="brand brand-footer" href="#home">
+          <a className="brand brand-footer" href={isAboutRoute ? "/" : "#home"}>
             <span className="brand-mark"><img src="/hsd-logo.png" alt="" /></span>
             <span className="brand-copy"><strong>{organizationName}</strong><small>{t.footerTagline}</small></span>
           </a>
           <p>{t.trustBody}</p>
-          <a className="footer-top" href="#home">{t.backToTop}<ArrowUpRight size={15} /></a>
+          <a className="footer-top" href={isAboutRoute ? "#about" : "#home"}>{t.backToTop}<ArrowUpRight size={15} /></a>
         </div>
         <div className="container footer-bottom">
           <span>© {new Date().getFullYear()} {organizationName}</span>

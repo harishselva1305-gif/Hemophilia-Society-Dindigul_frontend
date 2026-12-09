@@ -58,6 +58,7 @@ describe("public website", () => {
     expect(screen.getByText(/Our Leadership – Committee Members/i)).toBeInTheDocument();
     expect(screen.getByText(/Join Hands With Us/i)).toBeInTheDocument();
     expect(document.querySelector("main")).toHaveClass("is-about-route");
+    expect(screen.queryByRole("heading", { name: /வாழ்க்கையை வலுப்படுத்துவோம்/i })).not.toBeInTheDocument();
   });
 
   it("renders the home page and primary navigation", async () => {
@@ -154,8 +155,8 @@ describe("public website", () => {
     fireEvent.click(continueButton);
 
     expect(await screen.findByRole("img", { name: "UPI donation QR code" })).toHaveAttribute("src", "/uploads/donation-qr.png");
-    expect(screen.getByText(/ABOUT US/i)).toBeInTheDocument();
-    expect(screen.getByText(/Society content test/i)).toBeInTheDocument();
+    expect(screen.queryByText(/ABOUT US/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Society content test/i)).not.toBeInTheDocument();
     expect(JSON.parse(donationRequestBody)).toMatchObject({
       donorName: "Asha Kumar",
       email: "asha@example.com",
