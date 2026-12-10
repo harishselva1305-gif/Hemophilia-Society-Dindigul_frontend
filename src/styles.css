@@ -703,9 +703,24 @@ textarea:focus-visible {
 
 .about-content {
   margin-top: 32px;
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid rgba(223, 230, 234, 0.82);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(16, 45, 76, 0.1);
   color: var(--ink);
   font-size: 15px;
   line-height: 1.9;
+}
+
+.about-content-photo {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 34vw, 400px);
+  margin: 0 0 32px;
+  border-radius: 14px;
+  object-fit: cover;
+  object-position: center 38%;
 }
 
 .about-content-heading {

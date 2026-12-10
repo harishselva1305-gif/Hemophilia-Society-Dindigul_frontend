@@ -687,6 +687,11 @@ export default function App() {
                 <div className="eyebrow"><span />{t.aboutLabel}</div>
               </div>
               <article className="about-content">
+                <img
+                  className="about-content-photo"
+                  src="https://images.unsplash.com/photo-1692269726060-9c604e06f63b?auto=format&fit=crop&w=1600&q=85"
+                  alt="Indian students in school uniforms studying and writing in their classroom"
+                />
                 {fullAboutContent.split("\n").map((line, index) =>
                   line.trim() === "" ? (
                     <span className="about-content-gap" key={`gap-${index}`} />
