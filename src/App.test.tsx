@@ -1,10 +1,18 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+
+beforeEach(() => {
+  vi.stubGlobal("localStorage", {
+    getItem: () => null,
+    setItem: vi.fn(),
+  });
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
   window.history.replaceState({}, "", "/");
+  delete document.documentElement.dataset.theme;
 });
 
 describe("public website", () => {
@@ -67,12 +75,71 @@ describe("public website", () => {
     render(<App />);
 
     expect(screen.getByRole("heading", { name: /வாழ்க்கையை வலுப்படுத்துவோம்/i })).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /எங்கள் சேவைகள்/i })).toBeInTheDocument();
+    const navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
+    expect(navigation.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      "#home", "/about", "#services", "#events", "#donate", "#membership", "#contact",
+    ]);
+    expect(navigation.getByRole("link", { name: /எங்கள் சேவைகள்/i })).toBeInTheDocument();
+    fireEvent.click(navigation.getByRole("button", { name: "Switch to English" }));
+    expect(within(screen.getByRole("navigation", { name: "Main navigation" })).getAllByRole("link").map((link) => link.textContent?.trim())).toEqual([
+      "Home", "About us", "Our Services", "Events & news", "Donate now", "Become a member", "Contact",
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "தமிழுக்கு மாற்று" }));
     expect(screen.getByRole("combobox")).toBeEnabled();
     expect(screen.getByRole("option", { name: "ஹீமோபிலியா உள்ளவர்" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /உறுப்பினர் கோரிக்கையை அனுப்பு/i })).toBeEnabled();
     expect(await screen.findByText(/backend மற்றும் database/i)).toBeInTheDocument();
+  });
+
+  it("supports theme switching, real impact totals, and an accessible gallery preview", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const bootstrap = {
+      settings: null,
+      services: [],
+      events: [],
+      announcements: [],
+      gallery: [{
+        id: "gallery-1",
+        titleEn: "Community gathering",
+        titleTa: "சமூகக் கூட்டம்",
+        imageUrl: "/uploads/community.jpg",
+        category: { nameEn: "Events", nameTa: "நிகழ்வுகள்" },
+      }],
+      pages: [],
+      impact: {
+        approvedMembers: 17,
+        completedEvents: 6,
+        upcomingEvents: 2,
+        galleryImages: 1,
+      },
+    };
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
+      const path = String(input);
+      return Promise.resolve({
+        ok: true,
+        json: async () => ({ data: path.includes("/api/membership-types") ? [] : bootstrap }),
+      });
+    }));
+    render(<App />);
+
+    const themeToggle = await screen.findByRole("button", { name: "ஒளி பயன்முறைக்கு மாற்று" });
+    fireEvent.click(themeToggle);
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
+
+    expect(await screen.findByRole("button", { name: /படத்தை காண்க: சமூகக் கூட்டம்/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /படத்தை காண்க: சமூகக் கூட்டம்/i }));
+    expect(screen.getByRole("dialog", { name: "சமூகக் கூட்டம்" })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    const sectionClasses = [
+      "hero", "about-home-section", "services-section", "impact-section", "updates-section",
+      "gallery-section", "donation-section", "community-callout", "membership-section", "contact-section",
+    ];
+    expect(Array.from(document.querySelectorAll(
+      ".hero, .about-home-section, .services-section, .impact-section, .updates-section, .gallery-section, .donation-section, .community-callout, .membership-section, .contact-section",
+    )).map((section) => sectionClasses.find((className) => section.classList.contains(className)))).toEqual(sectionClasses);
+
+    expect(await screen.findByText("17")).toBeInTheDocument();
   });
 
   it("shows the donation QR only after creating a donor record", async () => {

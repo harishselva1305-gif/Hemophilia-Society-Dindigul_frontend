@@ -17,7 +17,9 @@ export interface SocietyEvent {
   locationEn: string;
   locationTa: string;
   eventDate: string;
+  imageUrl: string | null;
   status: "UPCOMING" | "COMPLETED";
+  isPublished: boolean;
 }
 
 export interface Announcement {
@@ -33,6 +35,8 @@ export interface GalleryImage {
   id: string;
   titleEn: string;
   titleTa: string;
+  descriptionEn?: string | null;
+  descriptionTa?: string | null;
   imageUrl: string;
   category: { nameEn: string; nameTa: string };
 }
@@ -82,6 +86,12 @@ export interface PublicBootstrap {
       visionTa?: string;
     } | null;
   }>;
+  impact?: {
+    approvedMembers: number;
+    completedEvents: number;
+    upcomingEvents: number;
+    galleryImages: number;
+  };
 }
 
 interface ApiResponse<T> {
@@ -212,6 +222,33 @@ export function adminLogout() {
 
 export function getAdminDashboard() {
   return request<AdminDashboard>("/api/admin/dashboard");
+}
+
+export function getAdminEvents() {
+  return request<SocietyEvent[]>("/api/events?manage=1");
+}
+
+export function saveAdminEvent(event: SocietyEvent) {
+  const payload = {
+    titleEn: event.titleEn,
+    titleTa: event.titleTa,
+    descriptionEn: event.descriptionEn,
+    descriptionTa: event.descriptionTa,
+    locationEn: event.locationEn,
+    locationTa: event.locationTa,
+    eventDate: event.eventDate,
+    imageUrl: event.imageUrl || "",
+    status: event.status,
+    isPublished: event.isPublished,
+  };
+  return request<SocietyEvent>(event.id ? `/api/events/${encodeURIComponent(event.id)}` : "/api/events", {
+    method: event.id ? "PUT" : "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteAdminEvent(id: string) {
+  return request<{ ok: boolean }>(`/api/events/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
 export async function getAdminMembers(page: number, status: string) {

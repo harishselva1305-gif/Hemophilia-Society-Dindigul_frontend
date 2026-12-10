@@ -10,8 +10,10 @@ import {
   LoaderCircle,
   LogOut,
   Menu,
+  Pencil,
   Settings2,
   ShieldCheck,
+  Trash2,
   UsersRound,
   X,
 } from "lucide-react";
@@ -21,9 +23,12 @@ import {
   adminLogout,
   getAdminDashboard,
   getAdminDonations,
+  getAdminEvents,
   getAdminMembers,
   getAdminSettings,
   getAdminUser,
+  deleteAdminEvent,
+  saveAdminEvent,
   saveAdminSettings,
   setAdminMemberStatus,
   uploadAdminImage,
@@ -32,15 +37,17 @@ import {
   type AdminMember,
   type AdminSettings,
   type AdminUser,
+  type SocietyEvent,
 } from "../api";
 import "./admin.css";
 
-type AdminPage = "overview" | "members" | "donations" | "settings";
+type AdminPage = "overview" | "members" | "donations" | "events" | "settings";
 
 const pageDetails: Record<AdminPage, { title: string; description: string }> = {
   overview: { title: "Dashboard", description: "A quick view of your society's activity." },
   members: { title: "Membership applications", description: "Review and update member applications." },
   donations: { title: "Donations", description: "Review donations and verify manual UPI payments." },
+  events: { title: "Events", description: "Create and update public events with pictures and descriptions." },
   settings: { title: "Donation settings", description: "Manage the UPI ID and QR code shown to donors." },
 };
 
@@ -206,6 +213,7 @@ function AdminPortal({
   const [dashboard, setDashboard] = useState<AdminDashboard | null>(null);
   const [members, setMembers] = useState<AdminMember[]>([]);
   const [donations, setDonations] = useState<AdminDonation[]>([]);
+  const [events, setEvents] = useState<SocietyEvent[]>([]);
   const [adminSettings, setAdminSettings] = useState<AdminSettings | null>(null);
   const [statusFilter, setStatusFilter] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
@@ -237,6 +245,9 @@ function AdminPortal({
         } else if (page === "settings") {
           const result = await getAdminSettings();
           if (active) setAdminSettings(result);
+        } else if (page === "events") {
+          const result = await getAdminEvents();
+          if (active) setEvents(result);
         } else {
           const result = await getAdminDonations(pageNumber, statusFilter);
           if (active) {
@@ -324,6 +335,7 @@ function AdminPortal({
           <NavItem active={page === "overview"} icon={<LayoutDashboard size={18} />} onClick={() => navigate("overview")}>Overview</NavItem>
           <NavItem active={page === "members"} icon={<UsersRound size={18} />} onClick={() => navigate("members")}>Memberships</NavItem>
           <NavItem active={page === "donations"} icon={<CircleDollarSign size={18} />} onClick={() => navigate("donations")}>Donations</NavItem>
+          <NavItem active={page === "events"} icon={<CalendarDays size={18} />} onClick={() => navigate("events")}>Events</NavItem>
           <NavItem active={page === "settings"} icon={<Settings2 size={18} />} onClick={() => navigate("settings")}>Donation settings</NavItem>
         </nav>
         <div className="admin-sidebar-bottom">
@@ -380,6 +392,13 @@ function AdminPortal({
               pageCount={pageCount}
               onFilter={(filter) => { setStatusFilter(filter); setPageNumber(1); }}
               onPage={setPageNumber}
+            />
+          )}
+          {!loading && page === "events" && (
+            <EventsSection
+              events={events}
+              onChanged={() => setRefreshKey((key) => key + 1)}
+              onError={setError}
             />
           )}
           {!loading && page === "settings" && adminSettings && (
@@ -519,6 +538,136 @@ function DonationsSection({
       <DonationTable donations={donations} />
       <Pagination page={page} pageCount={pageCount} onPage={onPage} />
     </section>
+  );
+}
+
+function EventsSection({
+  events,
+  onChanged,
+  onError,
+}: {
+  events: SocietyEvent[];
+  onChanged: () => void;
+  onError: (message: string) => void;
+}) {
+  const emptyEvent: SocietyEvent = {
+    id: "",
+    titleEn: "",
+    titleTa: "",
+    descriptionEn: "",
+    descriptionTa: "",
+    locationEn: "",
+    locationTa: "",
+    eventDate: new Date().toISOString().slice(0, 10),
+    imageUrl: null,
+    status: "UPCOMING",
+    isPublished: true,
+  };
+  const [draft, setDraft] = useState<SocietyEvent>(emptyEvent);
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  function editEvent(event: SocietyEvent) {
+    setDraft({
+      ...event,
+      eventDate: event.eventDate.slice(0, 10),
+      imageUrl: event.imageUrl || null,
+    });
+    setEditing(true);
+  }
+
+  async function uploadEventImage(file: File) {
+    setUploading(true);
+    onError("");
+    try {
+      const { url } = await uploadAdminImage(file);
+      setDraft((current) => ({ ...current, imageUrl: url }));
+    } catch (error) {
+      onError(error instanceof Error ? error.message : "Could not upload the event image.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function saveEvent(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    onError("");
+    try {
+      await saveAdminEvent(draft);
+      setEditing(false);
+      setDraft(emptyEvent);
+      onChanged();
+    } catch (error) {
+      onError(error instanceof Error ? error.message : "Could not save this event.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteEvent(event: SocietyEvent) {
+    if (!window.confirm(`Delete "${event.titleEn}"?`)) return;
+    try {
+      await deleteAdminEvent(event.id);
+      onChanged();
+    } catch (error) {
+      onError(error instanceof Error ? error.message : "Could not delete this event.");
+    }
+  }
+
+  return (
+    <div className="admin-events-layout">
+      <section className="admin-panel">
+        <div className="admin-panel-heading">
+          <div><h2>{editing ? "Edit event" : "Add event"}</h2><p>Publish event title, date, location and picture.</p></div>
+          {editing && <button className="admin-secondary-button" type="button" onClick={() => { setEditing(false); setDraft(emptyEvent); }}>Cancel edit</button>}
+        </div>
+        <form className="admin-event-form" onSubmit={saveEvent}>
+          <div className="admin-event-grid">
+            <label className="admin-field"><span>English title</span><input value={draft.titleEn} onChange={(event) => setDraft({ ...draft, titleEn: event.target.value })} required maxLength={180} /></label>
+            <label className="admin-field"><span>Tamil title</span><input value={draft.titleTa} onChange={(event) => setDraft({ ...draft, titleTa: event.target.value })} required maxLength={180} /></label>
+            <label className="admin-field"><span>English description</span><textarea value={draft.descriptionEn} onChange={(event) => setDraft({ ...draft, descriptionEn: event.target.value })} required maxLength={5000} /></label>
+            <label className="admin-field"><span>Tamil description</span><textarea value={draft.descriptionTa} onChange={(event) => setDraft({ ...draft, descriptionTa: event.target.value })} required maxLength={5000} /></label>
+            <label className="admin-field"><span>English location</span><input value={draft.locationEn} onChange={(event) => setDraft({ ...draft, locationEn: event.target.value })} required maxLength={180} /></label>
+            <label className="admin-field"><span>Tamil location</span><input value={draft.locationTa} onChange={(event) => setDraft({ ...draft, locationTa: event.target.value })} required maxLength={180} /></label>
+            <label className="admin-field"><span>Event date</span><input type="date" value={draft.eventDate} onChange={(event) => setDraft({ ...draft, eventDate: event.target.value })} required /></label>
+            <label className="admin-field"><span>Status</span><select value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value as SocietyEvent["status"] })}><option value="UPCOMING">Upcoming</option><option value="COMPLETED">Completed</option></select></label>
+          </div>
+          <div className="admin-field">
+            <span>Event picture</span>
+            <label className="admin-upload-control">
+              <input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadEventImage(file); event.target.value = ""; }} />
+              {uploading ? "Uploading…" : "Choose event picture"}
+            </label>
+            {draft.imageUrl && <img className="admin-event-preview" src={draft.imageUrl} alt="Event preview" />}
+          </div>
+          <label className="admin-checkbox"><input type="checkbox" checked={draft.isPublished} onChange={(event) => setDraft({ ...draft, isPublished: event.target.checked })} /> Published on public website</label>
+          <button className="admin-primary-button" type="submit" disabled={saving || uploading}>{saving ? "Saving…" : editing ? "Save event" : "Add event"}</button>
+        </form>
+      </section>
+
+      <section className="admin-panel">
+        <div className="admin-panel-heading"><div><h2>All events</h2><p>{events.length} event(s)</p></div></div>
+        <div className="admin-event-list">
+          {events.map((event) => (
+            <article className="admin-event-card" key={event.id}>
+              {event.imageUrl && <img src={event.imageUrl} alt="" />}
+              <div>
+                <strong>{event.titleEn}</strong>
+                <p>{new Date(event.eventDate).toLocaleDateString("en-IN", { dateStyle: "medium" })} · {event.locationEn}</p>
+                <small>{event.status} · {event.isPublished ? "Published" : "Draft"}</small>
+              </div>
+              <div className="admin-event-actions">
+                <button type="button" aria-label={`Edit ${event.titleEn}`} onClick={() => editEvent(event)}><Pencil size={15} /> Edit</button>
+                <button type="button" aria-label={`Delete ${event.titleEn}`} onClick={() => void deleteEvent(event)}><Trash2 size={15} /> Delete</button>
+              </div>
+            </article>
+          ))}
+          {events.length === 0 && <p className="admin-empty-state">No events added yet.</p>}
+        </div>
+      </section>
+    </div>
   );
 }
 

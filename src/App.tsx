@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   Accessibility,
   ArrowDown,
@@ -21,8 +21,10 @@ import {
   MapPin,
   Menu,
   MessageCircle,
+  Moon,
   QrCode,
   ShieldCheck,
+  Sun,
   UsersRound,
   X,
   type LucideIcon,
@@ -35,6 +37,7 @@ import {
   submitContact,
   submitMembership,
   type DonationPayment,
+  type GalleryImage,
   type MembershipType,
   type PublicBootstrap,
   type Service,
@@ -45,11 +48,13 @@ type Language = "en" | "ta";
 const copy = {
   en: {
     topNote: "A community of care in Dindigul",
-    navAbout: "About",
-    navServices: "What we do",
-    navStories: "Updates",
+    navAbout: "About us",
+    navHome: "Home",
+    navServices: "Our Services",
+    navGallery: "Gallery",
+    navEvents: "Events & news",
     navContact: "Contact",
-    navDonate: "Donate",
+    navDonate: "Donate now",
     join: "Become a member",
     donateLabel: "Give what you can",
     donateTitle: "Your support helps care reach further.",
@@ -88,6 +93,8 @@ const copy = {
       "Hemophilia Society Dindigul brings people and families together to share support, reliable information, and a stronger voice for better care.",
     mission: "Our mission",
     vision: "Our vision",
+    missionBody: "Make timely medical guidance, compassionate support, and reliable information easier to reach.",
+    visionBody: "A community where hemophilia never limits a person's opportunity to learn, work, and thrive.",
     servicesLabel: "Here for one another",
     servicesTitle: "Support for every step.",
     servicesIntro:
@@ -133,14 +140,25 @@ const copy = {
     footerTagline: "Together for a better life.",
     backToTop: "Back to top",
     backToHome: "Back to home",
+    switchToLight: "Switch to light mode",
+    switchToDark: "Switch to dark mode",
+    impactLabel: "Our impact",
+    impactMembers: "Approved community members",
+    impactEvents: "Events completed",
+    impactUpcoming: "Upcoming events",
+    impactGallery: "Community moments",
+    footerQuickLinks: "Quick links",
+    footerFollow: "Follow HSD",
   },
   ta: {
     topNote: "திண்டுக்கல்லின் பரிவான சமூகம்",
     navAbout: "எங்களைப் பற்றி",
+    navHome: "முகப்பு",
     navServices: "எங்கள் சேவைகள்",
-    navStories: "செய்திகள்",
+    navGallery: "படத்தொகுப்பு",
+    navEvents: "செய்திகள் மற்றும் நிகழ்வுகள்",
     navContact: "தொடர்பு",
-    navDonate: "நன்கொடை",
+    navDonate: "நன்கொடை அளிக்கவும்",
     join: "உறுப்பினராகுங்கள்",
     donateLabel: "உங்களால் முடிந்த உதவி",
     donateTitle: "உங்கள் ஆதரவு பராமரிப்பு மேலும் பலரைச் சென்றடைய உதவும்.",
@@ -179,6 +197,8 @@ const copy = {
       "ஹீமோபிலியா சங்கம் திண்டுக்கல், ஆதரவு, நம்பகமான தகவல் மற்றும் சிறந்த பராமரிப்பிற்கான வலுவான குரலைப் பகிர மக்களையும் குடும்பங்களையும் ஒன்றிணைக்கிறது.",
     mission: "எங்கள் நோக்கம்",
     vision: "எங்கள் தொலைநோக்கு",
+    missionBody: "சரியான நேர மருத்துவ வழிகாட்டுதல், அன்பான ஆதரவு மற்றும் நம்பகமான தகவலை எளிதில் அணுக உதவுதல்.",
+    visionBody: "ஹீமோபிலியா ஒருவரின் கல்வி, வேலை மற்றும் முன்னேற்ற வாய்ப்புகளைத் தடுக்காத சமூகத்தை உருவாக்குதல்.",
     servicesLabel: "ஒருவருக்கொருவர் துணை",
     servicesTitle: "ஒவ்வொரு படியிலும் ஆதரவு.",
     servicesIntro:
@@ -224,6 +244,15 @@ const copy = {
     footerTagline: "சிறந்த வாழ்க்கைக்காக ஒன்றிணைவோம்.",
     backToTop: "மேலே செல்ல",
     backToHome: "முகப்புக்கு திரும்ப",
+    switchToLight: "ஒளி பயன்முறைக்கு மாற்று",
+    switchToDark: "இருள் பயன்முறைக்கு மாற்று",
+    impactLabel: "எங்கள் தாக்கம்",
+    impactMembers: "ஒப்புதல் பெற்ற சமூக உறுப்பினர்கள்",
+    impactEvents: "நிறைவடைந்த நிகழ்வுகள்",
+    impactUpcoming: "வரவிருக்கும் நிகழ்வுகள்",
+    impactGallery: "சமூகத் தருணங்கள்",
+    footerQuickLinks: "விரைவு இணைப்புகள்",
+    footerFollow: "HSD-ஐ பின்தொடருங்கள்",
   },
 } as const;
 
@@ -460,8 +489,17 @@ function formatDate(date: string, language: Language) {
 
 export default function App() {
   const [language, setLanguage] = useState<Language>("ta");
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    try {
+      return window.localStorage.getItem("hsd-theme") === "light" ? "light" : "dark";
+    } catch {
+      return "dark";
+    }
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const [bootstrap, setBootstrap] = useState<PublicBootstrap | null>(null);
+  const [galleryPreview, setGalleryPreview] = useState<GalleryImage | null>(null);
+  const galleryCloseRef = useRef<HTMLButtonElement>(null);
   const [membershipTypes, setMembershipTypes] = useState<MembershipType[]>(fallbackMembershipTypes);
   const [membershipOptionsLive, setMembershipOptionsLive] = useState(false);
   const [apiUnavailable, setApiUnavailable] = useState(false);
@@ -471,6 +509,36 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem("hsd-theme", theme);
+    } catch {
+      // Theme remains active for this page even when storage is unavailable.
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    if (!galleryPreview) return;
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    document.body.style.overflow = "hidden";
+    galleryCloseRef.current?.focus();
+    const handleModalKeydown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setGalleryPreview(null);
+      if (event.key === "Tab") {
+        event.preventDefault();
+        galleryCloseRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleModalKeydown);
+    return () => {
+      window.removeEventListener("keydown", handleModalKeydown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, [galleryPreview]);
 
   useEffect(() => {
     let active = true;
@@ -548,11 +616,24 @@ export default function App() {
           </button>
 
           <nav className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Main navigation">
+            <a href={sectionHref("home")} onClick={closeMenu}>{t.navHome}</a>
             <a href="/about" onClick={closeMenu}>{t.navAbout}</a>
             <a href={sectionHref("services")} onClick={closeMenu}>{t.navServices}</a>
-            <a href={sectionHref("updates")} onClick={closeMenu}>{t.navStories}</a>
-            <a href={sectionHref("donate")} onClick={closeMenu}>{t.navDonate}</a>
+            <a href={sectionHref("events")} onClick={closeMenu}>{t.navEvents}</a>
+            <a className="button button-small button-red nav-donate" href={sectionHref("donate")} onClick={closeMenu}>{t.navDonate}</a>
+            <a className="button button-small button-red" href={sectionHref("membership")} onClick={closeMenu}>
+              {t.join} <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
             <a href={sectionHref("contact")} onClick={closeMenu}>{t.navContact}</a>
+            <button
+              className="theme-toggle"
+              type="button"
+              aria-label={theme === "dark" ? t.switchToLight : t.switchToDark}
+              aria-pressed={theme === "dark"}
+              onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+            >
+              {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+            </button>
             <button
               className="language-toggle"
               type="button"
@@ -564,9 +645,6 @@ export default function App() {
             >
               {language === "ta" ? "EN" : "தமிழ்"}
             </button>
-            <a className="button button-small button-red" href={sectionHref("membership")} onClick={closeMenu}>
-              {t.join} <ArrowUpRight size={16} aria-hidden="true" />
-            </a>
           </nav>
         </div>
       </header>
@@ -609,6 +687,7 @@ export default function App() {
         <section className="hero" id="home">
           <div className="hero-orb hero-orb-one" />
           <div className="hero-orb hero-orb-two" />
+          <div className="hero-particles" aria-hidden="true" />
           <div className="container hero-grid">
             <div className="hero-content">
               <div className="eyebrow eyebrow-light"><span />{t.heroEyebrow}</div>
@@ -655,6 +734,27 @@ export default function App() {
           </div>
         </section>
 
+        <section className="section about-home-section" id="about-home">
+          <div className="container about-home-grid">
+            <div className="about-home-art" aria-hidden="true">
+              <span className="about-orbit about-orbit-one" />
+              <span className="about-orbit about-orbit-two" />
+              <span className="about-home-emblem"><HeartHandshake size={58} strokeWidth={1.4} /></span>
+              <span className="about-home-caption">{language === "ta" ? "ஒன்றாக வலிமை" : "Stronger, together"}</span>
+            </div>
+            <div className="about-home-copy">
+              <div className="eyebrow"><span />{t.aboutLabel}</div>
+              <h2>{t.aboutTitle}</h2>
+              <p>{t.aboutBody}</p>
+              <div className="about-values-grid">
+                <article><h3>{t.mission}</h3><p>{t.missionBody}</p></article>
+                <article><h3>{t.vision}</h3><p>{t.visionBody}</p></article>
+              </div>
+              <a className="text-link" href="/about">{t.navAbout}<ArrowRight size={16} aria-hidden="true" /></a>
+            </div>
+          </div>
+        </section>
+
         <section className="section services-section" id="services">
           <div className="container">
             <div className="section-top">
@@ -687,17 +787,22 @@ export default function App() {
           </div>
         </section>
 
-        <section className="community-callout">
-          <div className="container callout-inner">
-            <div className="callout-symbol"><HandHeart size={42} strokeWidth={1.5} /></div>
-            <div>
-              <span className="eyebrow eyebrow-light"><span />{t.membershipLabel}</span>
-              <h2>{t.membershipTitle}</h2>
-              <p>{t.membershipBody}</p>
+        {bootstrap?.impact && (
+          <section className="impact-section" aria-labelledby="impact-title">
+            <div className="container">
+              <div className="impact-heading">
+                <div className="eyebrow"><span />{t.impactLabel}</div>
+                <h2 id="impact-title">{language === "ta" ? "எண்ணிக்கைகளில் எங்கள் பயணம்" : "Our work, in numbers"}</h2>
+              </div>
+              <div className="impact-grid">
+                <ImpactStat icon={<UsersRound size={21} />} label={t.impactMembers} value={bootstrap.impact.approvedMembers} />
+                <ImpactStat icon={<CheckCircle2 size={21} />} label={t.impactEvents} value={bootstrap.impact.completedEvents} />
+                <ImpactStat icon={<CalendarDays size={21} />} label={t.impactUpcoming} value={bootstrap.impact.upcomingEvents} />
+                <ImpactStat icon={<Heart size={21} />} label={t.impactGallery} value={bootstrap.impact.galleryImages} />
+              </div>
             </div>
-            <a className="button button-light" href="#membership">{t.join}<ArrowRight size={17} /></a>
-          </div>
-        </section>
+          </section>
+        )}
 
         <section className="section updates-section" id="updates">
           <div className="container">
@@ -709,11 +814,14 @@ export default function App() {
               <CalendarDays className="section-top-icon" size={40} strokeWidth={1.3} />
             </div>
             <div className="updates-grid">
-              <div className="updates-column">
+              <div className="updates-column" id="events">
                 <h3 className="list-heading"><CalendarDays size={18} /> {language === "ta" ? "நிகழ்வுகள்" : "Upcoming events"}</h3>
                 {bootstrap?.events.length ? (
                   bootstrap.events.map((event) => (
                     <article className="update-card" key={event.id}>
+                      {event.imageUrl && (
+                        <img className="update-card-image" src={event.imageUrl} alt={language === "ta" ? event.titleTa : event.titleEn} />
+                      )}
                       <div className="date-chip">
                         <strong>{new Date(event.eventDate).getDate()}</strong>
                         <span>{new Intl.DateTimeFormat(language === "ta" ? "ta-IN" : "en-IN", { month: "short" }).format(new Date(event.eventDate))}</span>
@@ -750,7 +858,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className="gallery-section">
+        <section className="gallery-section" id="gallery">
           <div className="container">
             <div className="section-top">
               <div>
@@ -761,10 +869,16 @@ export default function App() {
             {bootstrap?.gallery.length ? (
               <div className="gallery-grid">
                 {bootstrap.gallery.slice(0, 4).map((image) => (
-                  <figure className="gallery-card" key={image.id}>
+                  <button
+                    className="gallery-card"
+                    key={image.id}
+                    type="button"
+                    onClick={() => setGalleryPreview(image)}
+                    aria-label={`${language === "ta" ? "படத்தை காண்க" : "View image"}: ${localize(image, language)}`}
+                  >
                     <img src={image.imageUrl} alt={localize(image, language)} loading="lazy" />
-                    <figcaption>{localize(image, language)}<small>{language === "ta" ? image.category.nameTa : image.category.nameEn}</small></figcaption>
-                  </figure>
+                    <span className="gallery-caption">{localize(image, language)}<small>{language === "ta" ? image.category.nameTa : image.category.nameEn}</small></span>
+                  </button>
                 ))}
               </div>
             ) : (
@@ -782,6 +896,18 @@ export default function App() {
               <div className="donation-trust"><ShieldCheck size={18} /><span>{t.donationPrivacyHint}</span></div>
             </div>
             <DonationForm language={language} settings={settings || null} t={t} />
+          </div>
+        </section>
+
+        <section className="community-callout">
+          <div className="container callout-inner">
+            <div className="callout-symbol"><HandHeart size={42} strokeWidth={1.5} /></div>
+            <div>
+              <span className="eyebrow eyebrow-light"><span />{t.membershipLabel}</span>
+              <h2>{t.membershipTitle}</h2>
+              <p>{t.membershipBody}</p>
+            </div>
+            <a className="button button-light" href="#membership">{t.join}<ArrowRight size={17} /></a>
           </div>
         </section>
 
@@ -820,6 +946,36 @@ export default function App() {
         )}
       </main>
 
+      {galleryPreview && (
+        <div className="gallery-modal-backdrop" onClick={() => setGalleryPreview(null)}>
+          <div
+            className="gallery-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={localize(galleryPreview, language)}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              ref={galleryCloseRef}
+              className="gallery-modal-close"
+              type="button"
+              aria-label={language === "ta" ? "மூடு" : "Close image"}
+              onClick={() => setGalleryPreview(null)}
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
+            <img src={galleryPreview.imageUrl} alt={localize(galleryPreview, language)} />
+            <div className="gallery-modal-caption">
+              <strong>{localize(galleryPreview, language)}</strong>
+              <span>{language === "ta" ? galleryPreview.category.nameTa : galleryPreview.category.nameEn}</span>
+              {(language === "ta" ? galleryPreview.descriptionTa : galleryPreview.descriptionEn) && (
+                <p>{language === "ta" ? galleryPreview.descriptionTa : galleryPreview.descriptionEn}</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       <footer className="site-footer">
         <div className="container footer-main">
           <a className="brand brand-footer" href={isAboutRoute ? "/" : "#home"}>
@@ -829,6 +985,36 @@ export default function App() {
           <p>{t.trustBody}</p>
           <a className="footer-top" href={isAboutRoute ? "#about" : "#home"}>{t.backToTop}<ArrowUpRight size={15} /></a>
         </div>
+        <div className="container footer-details">
+          <div className="footer-detail-group">
+            <h2>{t.footerQuickLinks}</h2>
+            <nav aria-label={t.footerQuickLinks}>
+              <a href={sectionHref("home")}>{t.navHome}</a>
+              <a href="/about">{t.navAbout}</a>
+              <a href={sectionHref("services")}>{t.navServices}</a>
+              <a href={sectionHref("events")}>{t.navEvents}</a>
+              <a href={sectionHref("donate")}>{t.navDonate}</a>
+              <a href={sectionHref("membership")}>{t.join}</a>
+              <a href={sectionHref("contact")}>{t.navContact}</a>
+            </nav>
+          </div>
+          <div className="footer-detail-group">
+            <h2>{t.contactLabel}</h2>
+            <address>
+              {language === "ta" ? settings?.addressTa || t.location : settings?.addressEn || t.location}
+              {settings?.email && <a href={`mailto:${settings.email}`}>{settings.email}</a>}
+              {settings?.phone && <a href={`tel:${settings.phone}`}>{settings.phone}</a>}
+            </address>
+          </div>
+          <div className="footer-detail-group">
+            <h2>{t.footerFollow}</h2>
+            <div className="footer-social-links">
+              {settings?.facebookUrl && <a href={settings.facebookUrl} target="_blank" rel="noopener noreferrer">Facebook</a>}
+              {settings?.instagramUrl && <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram</a>}
+              {settings?.youtubeUrl && <a href={settings.youtubeUrl} target="_blank" rel="noopener noreferrer">YouTube</a>}
+            </div>
+          </div>
+        </div>
         <div className="container footer-bottom">
           <span>© {new Date().getFullYear()} {organizationName}</span>
           <a className="footer-admin-link" href="/admin">Admin portal</a>
@@ -836,6 +1022,35 @@ export default function App() {
         </div>
       </footer>
     </>
+  );
+}
+
+function ImpactStat({ icon, label, value }: { icon: ReactNode; label: string; value: number }) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (value === 0 || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setCount(value);
+      return;
+    }
+
+    const startedAt = performance.now();
+    let frame = 0;
+    const animate = (now: number) => {
+      const progress = Math.min((now - startedAt) / 1100, 1);
+      setCount(Math.round(value * (1 - (1 - progress) ** 3)));
+      if (progress < 1) frame = window.requestAnimationFrame(animate);
+    };
+    frame = window.requestAnimationFrame(animate);
+    return () => window.cancelAnimationFrame(frame);
+  }, [value]);
+
+  return (
+    <article className="impact-card">
+      <span className="impact-icon">{icon}</span>
+      <strong>{count.toLocaleString("en-IN")}</strong>
+      <span>{label}</span>
+    </article>
   );
 }
 
