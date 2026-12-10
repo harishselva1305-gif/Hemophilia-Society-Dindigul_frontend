@@ -54,9 +54,10 @@ describe("public website", () => {
     }));
     render(<App />);
 
-    expect(await screen.findByText(/HEMOPHILIA SOCIETY DINDIGUL \(HSD\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Our Leadership – Committee Members/i)).toBeInTheDocument();
-    expect(screen.getByText(/Join Hands With Us/i)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "HEMOPHILIA SOCIETY DINDIGUL (HSD)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Our Leadership – Committee Members" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Join Hands With Us" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /முகப்புக்கு திரும்ப/i })).toHaveAttribute("href", "/");
     expect(document.querySelector("main")).toHaveClass("is-about-route");
     expect(screen.queryByRole("heading", { name: /வாழ்க்கையை வலுப்படுத்துவோம்/i })).not.toBeInTheDocument();
   });

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   Accessibility,
   ArrowDown,
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   BookOpen,
@@ -131,6 +132,7 @@ const copy = {
     healthNote: "Information shared here does not replace advice from a qualified healthcare professional.",
     footerTagline: "Together for a better life.",
     backToTop: "Back to top",
+    backToHome: "Back to home",
   },
   ta: {
     topNote: "திண்டுக்கல்லின் பரிவான சமூகம்",
@@ -221,6 +223,7 @@ const copy = {
     healthNote: "இங்கே பகிரப்படும் தகவல்கள் தகுதியான சுகாதார நிபுணரின் ஆலோசனைக்கு மாற்றாகாது.",
     footerTagline: "சிறந்த வாழ்க்கைக்காக ஒன்றிணைவோம்.",
     backToTop: "மேலே செல்ல",
+    backToHome: "முகப்புக்கு திரும்ப",
   },
 } as const;
 
@@ -416,6 +419,24 @@ Care. Support. Empowerment.
 
 Every Life Matters. Every Effort Counts.`;
 
+const aboutMajorHeadings = new Set([
+  "ABOUT US",
+  "HEMOPHILIA SOCIETY DINDIGUL (HSD)",
+  "Empowering Lives. Promoting Hope. Building a Better Future.",
+  "Who We Are",
+  "Our Mission",
+  "Our Vision",
+  "Our Objectives",
+  "Our Activities & Services",
+  "Our Journey",
+  "Our Leadership – Committee Members",
+  "Our Strength",
+  "Join Hands With Us",
+  "HEMOPHILIA SOCIETY DINDIGUL",
+  "Care. Support. Empowerment.",
+  "Every Life Matters. Every Effort Counts.",
+]);
+
 const serviceIcons: Record<string, LucideIcon> = {
   "heart-pulse": HeartPulse,
   megaphone: MessageCircle,
@@ -554,10 +575,24 @@ export default function App() {
         {isAboutRoute ? (
           <section className="section about-section" id="about">
             <div className="container about-full">
+              <a className="button button-light about-back-button" href="/">
+                <ArrowLeft size={16} aria-hidden="true" />
+                {t.backToHome}
+              </a>
               <div className="section-heading about-full-heading">
                 <div className="eyebrow"><span />{t.aboutLabel}</div>
               </div>
-              <article className="about-content">{fullAboutContent}</article>
+              <article className="about-content">
+                {fullAboutContent.split("\n").map((line, index) =>
+                  line.trim() === "" ? (
+                    <span className="about-content-gap" key={`gap-${index}`} />
+                  ) : aboutMajorHeadings.has(line) || /^\d+\.\s/.test(line) || /^•\s+(?:2019|2023|Continuous|Today)/.test(line) ? (
+                    <h3 className="about-content-heading" key={`heading-${index}`}>{line}</h3>
+                  ) : (
+                    <p className={line.startsWith("•") ? "about-content-bullet" : undefined} key={`text-${index}`}>{line}</p>
+                  ),
+                )}
+              </article>
             </div>
           </section>
         ) : (

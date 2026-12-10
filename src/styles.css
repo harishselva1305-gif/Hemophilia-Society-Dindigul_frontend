@@ -181,8 +181,10 @@ textarea:focus-visible {
   align-items: center;
   gap: clamp(17px, 2.4vw, 33px);
   color: #536476;
+  font-family: Manrope, "Noto Sans Tamil", sans-serif;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 800;
+  font-synthesis: weight;
 }
 
 .main-nav > a:not(.button) {
@@ -203,7 +205,8 @@ textarea:focus-visible {
   background: #fff;
   cursor: pointer;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
+  font-synthesis: weight;
 }
 
 .language-toggle:hover {
@@ -687,16 +690,49 @@ textarea:focus-visible {
   text-align: center;
 }
 
+.about-back-button {
+  margin-bottom: 24px;
+  border-color: #dfe6ea;
+  box-shadow: 0 8px 18px rgba(16, 45, 76, 0.08);
+}
+
 .about-full-heading .eyebrow {
   justify-content: center;
 }
 
 .about-content {
   margin-top: 32px;
-  color: var(--muted);
+  color: var(--ink);
   font-size: 15px;
   line-height: 1.9;
-  white-space: pre-line;
+}
+
+.about-content-heading {
+  margin: 28px 0 12px;
+  color: #172a3d;
+  font-family: Manrope, "Noto Sans Tamil", sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.about-content-heading:first-child {
+  margin-top: 0;
+}
+
+.about-content p {
+  margin: 0 0 18px;
+  color: #172a3d;
+}
+
+.about-content-bullet {
+  margin-bottom: 8px !important;
+  padding-left: 4px;
+}
+
+.about-content-gap {
+  display: block;
+  height: 8px;
 }
 
 .about-grid {
