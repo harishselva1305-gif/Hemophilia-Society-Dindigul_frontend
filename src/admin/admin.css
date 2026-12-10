@@ -1365,13 +1365,13 @@
 }
 
 .admin-shell {
-  color: #183143;
-  background: #f3f7f7;
+  color: #102a43;
+  background: #eaf4f7;
 }
 
 .admin-sidebar {
-  border-right-color: #e0e9e9;
-  color: #284555;
+  border-right-color: #d7e5ea;
+  color: #102a43;
   background: #fff;
   box-shadow: 8px 0 28px rgba(21, 56, 75, 0.045);
 }
@@ -2077,13 +2077,13 @@
 .admin-panel-heading h2,
 .admin-table td strong,
 .admin-login-card h2 {
-  color: #183143;
+  color: #102a43;
 }
 
 .admin-brand-sidebar .admin-brand-mark,
 .admin-brand-mark {
-  background: linear-gradient(145deg, #27958c, #126964);
-  box-shadow: 0 8px 20px rgba(24, 125, 120, 0.18);
+  background: linear-gradient(145deg, #0f766e, #102a43);
+  box-shadow: 0 8px 20px rgba(15, 118, 110, 0.18);
 }
 
 .admin-brand-sidebar small,
@@ -2102,29 +2102,29 @@
 }
 
 .admin-nav-item {
-  color: #536b78;
+  color: #526c7b;
 }
 
 .admin-nav-item:hover,
 .admin-nav-item.is-active {
-  color: #126964;
-  background: #e8f4f2;
+  color: #0f766e;
+  background: #eaf4f7;
 }
 
 .admin-nav-active-mark {
-  background: #218d86;
+  background: #0f766e;
 }
 
 .admin-public-link,
 .admin-user-meta strong,
 .admin-icon-button {
-  color: #284555;
+  color: #35546a;
 }
 
 .admin-public-link:hover,
 .admin-icon-button:hover {
-  color: #126964;
-  background: #e8f4f2;
+  color: #0f766e;
+  background: #eaf4f7;
 }
 
 .admin-user-card,
@@ -2135,8 +2135,8 @@
 
 .admin-avatar,
 .admin-top-avatar {
-  color: #126964;
-  background: #dff0ed;
+  color: #0f766e;
+  background: #eaf4f7;
 }
 
 .admin-date-chip,
@@ -2170,52 +2170,52 @@
 .admin-field select:focus,
 .admin-field textarea:focus,
 .admin-filter select:focus {
-  border-color: #4a9f98;
-  box-shadow: 0 0 0 3px rgba(24, 125, 120, 0.12);
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.13);
 }
 
 .admin-primary-button {
   color: #fff;
-  background: linear-gradient(130deg, #218d86, #126964);
-  box-shadow: 0 9px 22px rgba(24, 125, 120, 0.17);
+  background: linear-gradient(130deg, #0f766e, #0b625c);
+  box-shadow: 0 9px 22px rgba(15, 118, 110, 0.17);
 }
 
 .admin-primary-button:hover:not(:disabled) {
-  background: linear-gradient(130deg, #2a9c94, #14756f);
+  background: linear-gradient(130deg, #16877d, #0b625c);
 }
 
 .admin-login-page,
 .admin-login-panel {
-  color: #183143;
-  background: #f4f8f8;
+  color: #102a43;
+  background: #eaf4f7;
 }
 
 .admin-login-story {
   background:
-    radial-gradient(circle at 88% 18%, rgba(228, 183, 101, 0.16), transparent 25%),
-    radial-gradient(circle at 20% 85%, rgba(72, 164, 151, 0.25), transparent 32%),
-    linear-gradient(145deg, #123647, #1d6668);
+    radial-gradient(circle at 88% 18%, rgba(214, 168, 79, 0.16), transparent 25%),
+    radial-gradient(circle at 20% 85%, rgba(15, 118, 110, 0.25), transparent 32%),
+    linear-gradient(145deg, #102a43, #0f766e);
 }
 
 .admin-login-message h1 em {
-  color: #f0ca78;
+  color: #d6a84f;
 }
 
 .admin-login-icon {
-  color: #187d78;
-  background: #e4f2ef;
+  color: #0f766e;
+  background: #eaf4f7;
 }
 
 .admin-login-card > .admin-eyebrow,
 .admin-back-link:hover,
 .admin-text-button {
-  color: #187d78;
+  color: #0f766e;
 }
 
 .admin-text-button:hover,
 .admin-upload-control:hover,
 .admin-pagination button:hover:not(:disabled) {
-  color: #126964;
+  color: #0b625c;
 }
 
 @media (max-width: 700px) {

@@ -575,6 +575,32 @@ export default function App() {
     language === "ta"
       ? settings?.orgNameTa || "ஹீமோபிலியா சங்கம் திண்டுக்கல்"
       : settings?.orgNameEn || "Hemophilia Society Dindigul";
+  const childPhotoTerms = /child|children|kid|pediatric|குழந்தை|சிறுவர்/i;
+  const heroGalleryImage = bootstrap?.gallery.find((image) =>
+    childPhotoTerms.test([
+      image.titleEn,
+      image.titleTa,
+      image.descriptionEn || "",
+      image.descriptionTa || "",
+      image.category.nameEn,
+      image.category.nameTa,
+    ].join(" ")),
+  ) || bootstrap?.gallery[0];
+  const heroEventImage = bootstrap?.events.find((event) => event.imageUrl) || null;
+  const heroPhotoUrl = heroGalleryImage?.imageUrl || heroEventImage?.imageUrl || null;
+  const heroPhotoAlt = heroGalleryImage
+    ? localize(heroGalleryImage, language)
+    : heroEventImage
+      ? language === "ta" ? heroEventImage.titleTa : heroEventImage.titleEn
+      : "";
+  const aboutGalleryImage = bootstrap?.gallery.find((image) => image.id !== heroGalleryImage?.id)
+    || heroGalleryImage;
+  const aboutPhotoUrl = aboutGalleryImage?.imageUrl || heroPhotoUrl || "/hsd-logo-source.jpg";
+  const aboutPhotoAlt = aboutGalleryImage
+    ? localize(aboutGalleryImage, language)
+    : heroPhotoAlt || (language === "ta"
+      ? "ஹீமோபிலியா சங்கம் திண்டுக்கல் குழந்தை மற்றும் குடும்ப ஆதரவை குறிக்கும் சின்னம்"
+      : "Hemophilia Society Dindigul logo representing a child and family support");
   const heroTitle =
     (language === "ta" ? homeExtra?.heroTitleTa : homeExtra?.heroTitleEn) || t.heroTitle;
   const heroBody = (language === "ta" ? homeExtra?.heroTextTa : homeExtra?.heroTextEn) || t.heroBody;
@@ -706,18 +732,28 @@ export default function App() {
                 <span>{t.trustTitle}</span>
               </div>
             </div>
-            <div className="hero-art" aria-hidden="true">
-              <div className="art-ring art-ring-outer" />
-              <div className="art-ring art-ring-inner" />
-              <div className="art-heart"><HeartPulse size={112} strokeWidth={1.3} /></div>
-              <div className="art-pill art-pill-one"><Heart size={17} fill="currentColor" /> Care</div>
-              <div className="art-pill art-pill-two"><UsersRound size={17} /> Community</div>
-              <div className="art-stat">
-                <span className="stat-icon"><HeartHandshake size={23} /></span>
-                <span><strong>Here for you</strong><small>Every step of the way</small></span>
-              </div>
-              <span className="art-spark art-spark-one">✳</span>
-              <span className="art-spark art-spark-two">✳</span>
+            <div className="hero-art">
+              {heroPhotoUrl ? (
+                <div className="hero-photo-frame">
+                  <img className="hero-community-photo" src={heroPhotoUrl} alt={heroPhotoAlt} fetchPriority="high" />
+                  <span className="hero-photo-shade" />
+                  <div className="hero-photo-badge">
+                    <span><HeartHandshake size={22} /></span>
+                    <strong>{language === "ta" ? "ஒன்றாக வலிமை" : "Stronger, together"}</strong>
+                  </div>
+                  <span className="hero-photo-caption">{organizationName}</span>
+                </div>
+              ) : (
+                <div className="hero-art-fallback" aria-hidden="true">
+                  <div className="hero-logo-card">
+                    <img src="/hsd-logo-source.jpg" alt="" />
+                  </div>
+                  <div className="hero-art-badge">
+                    <span><HeartHandshake size={22} /></span>
+                    <strong>{t.trustTitle}</strong>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
           <a className="hero-scroll" href="/about"><ArrowDown size={16} /> Scroll to explore</a>
@@ -736,10 +772,16 @@ export default function App() {
 
         <section className="section about-home-section" id="about-home">
           <div className="container about-home-grid">
-            <div className="about-home-art" aria-hidden="true">
-              <span className="about-orbit about-orbit-one" />
-              <span className="about-orbit about-orbit-two" />
-              <span className="about-home-emblem"><HeartHandshake size={58} strokeWidth={1.4} /></span>
+            <div className="about-home-art">
+              {aboutPhotoUrl ? (
+                <img className="about-home-photo" src={aboutPhotoUrl} alt={aboutPhotoAlt} loading="lazy" />
+              ) : (
+                <>
+                  <span className="about-orbit about-orbit-one" />
+                  <span className="about-orbit about-orbit-two" />
+                  <span className="about-home-emblem"><HeartHandshake size={58} strokeWidth={1.4} /></span>
+                </>
+              )}
               <span className="about-home-caption">{language === "ta" ? "ஒன்றாக வலிமை" : "Stronger, together"}</span>
             </div>
             <div className="about-home-copy">

@@ -123,6 +123,9 @@ describe("public website", () => {
     render(<App />);
 
     expect(document.documentElement).toHaveAttribute("data-theme", "light");
+    await waitFor(() => {
+      expect(document.querySelector(".hero-community-photo")).toHaveAttribute("src", "/uploads/community.jpg");
+    });
     const themeToggle = await screen.findByRole("button", { name: "இருள் பயன்முறைக்கு மாற்று" });
     fireEvent.click(themeToggle);
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
