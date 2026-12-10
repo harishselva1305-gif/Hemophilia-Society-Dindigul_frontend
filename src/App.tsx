@@ -491,9 +491,9 @@ export default function App() {
   const [language, setLanguage] = useState<Language>("ta");
   const [theme, setTheme] = useState<"dark" | "light">(() => {
     try {
-      return window.localStorage.getItem("hsd-theme") === "light" ? "light" : "dark";
+      return window.localStorage.getItem("hsd-theme-v2") === "dark" ? "dark" : "light";
     } catch {
-      return "dark";
+      return "light";
     }
   });
   const [menuOpen, setMenuOpen] = useState(false);
@@ -513,7 +513,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try {
-      window.localStorage.setItem("hsd-theme", theme);
+      window.localStorage.setItem("hsd-theme-v2", theme);
     } catch {
       // Theme remains active for this page even when storage is unavailable.
     }

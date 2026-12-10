@@ -122,9 +122,10 @@ describe("public website", () => {
     }));
     render(<App />);
 
-    const themeToggle = await screen.findByRole("button", { name: "ஒளி பயன்முறைக்கு மாற்று" });
-    fireEvent.click(themeToggle);
     expect(document.documentElement).toHaveAttribute("data-theme", "light");
+    const themeToggle = await screen.findByRole("button", { name: "இருள் பயன்முறைக்கு மாற்று" });
+    fireEvent.click(themeToggle);
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
 
     expect(await screen.findByRole("button", { name: /படத்தை காண்க: சமூகக் கூட்டம்/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /படத்தை காண்க: சமூகக் கூட்டம்/i }));
