@@ -411,16 +411,13 @@ export default function App() {
       image.category.nameTa,
     ].join(" ")),
   ) || bootstrap?.gallery[0];
-  const heroEventImage = bootstrap?.events.find((event) => event.imageUrl) || null;
-  const heroPhotoUrl = heroGalleryImage?.imageUrl || heroEventImage?.imageUrl || null;
-  const heroPhotoAlt = heroGalleryImage
-    ? localize(heroGalleryImage, language)
-    : heroEventImage
-      ? language === "ta" ? heroEventImage.titleTa : heroEventImage.titleEn
-      : "";
+  const heroPhotoUrl: string | null = null;
+  const heroPhotoAlt = "";
   const aboutGalleryImage = bootstrap?.gallery.find((image) => image.id !== heroGalleryImage?.id)
     || heroGalleryImage;
-  const aboutPhotoUrl = aboutGalleryImage?.imageUrl || heroPhotoUrl || "/hsd-logo-source.jpg";
+  const aboutPhotoUrl = "";
+  const eventMemoryPhotos = [heroGalleryImage, aboutGalleryImage]
+    .filter((image, index, images): image is GalleryImage => Boolean(image) && images.findIndex((item) => item?.id === image?.id) === index);
   const aboutPhotoAlt = aboutGalleryImage
     ? localize(aboutGalleryImage, language)
     : heroPhotoAlt || (language === "ta"
@@ -482,7 +479,7 @@ export default function App() {
 
           <nav className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Main navigation">
             <a href={sectionHref("home")} onClick={closeMenu}>{t.navHome}</a>
-            <a href="/about" onClick={closeMenu}>{t.navAbout}</a>
+            <a href={sectionHref("about-home")} onClick={closeMenu}>{t.navAbout}</a>
             <a href={sectionHref("gallery")} onClick={closeMenu}>{t.navGallery}</a>
             <div className={`nav-dropdown${whatWeDoOpen ? " is-open" : ""}`}>
               <button
@@ -708,6 +705,25 @@ export default function App() {
                 )}
               </div>
             </div>
+            {eventMemoryPhotos.length > 0 && (
+              <div className="event-memory-section">
+                <h3 className="list-heading"><CalendarDays size={18} />{language === "ta" ? "நிகழ்வுகளின் புகைப்படங்கள்" : "Photos from our events"}</h3>
+                <div className="event-memory-grid">
+                  {eventMemoryPhotos.map((image) => (
+                    <button
+                      className="gallery-card"
+                      key={image.id}
+                      type="button"
+                      onClick={() => setGalleryPreview(image)}
+                      aria-label={`${language === "ta" ? "படத்தை காண்க" : "View image"}: ${localize(image, language)}`}
+                    >
+                      <img src={image.imageUrl} alt={localize(image, language)} loading="lazy" />
+                      <span className="gallery-caption">{localize(image, language)}<small>{language === "ta" ? image.category.nameTa : image.category.nameEn}</small></span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
@@ -843,7 +859,7 @@ export default function App() {
             <h2>{t.footerQuickLinks}</h2>
             <nav aria-label={t.footerQuickLinks}>
               <a href={sectionHref("home")}>{t.navHome}</a>
-              <a href="/about">{t.navAbout}</a>
+              <a href={sectionHref("about-home")}>{t.navAbout}</a>
               <a href={sectionHref("gallery")}>{t.navGallery}</a>
               <a href={sectionHref("services")}>{t.navWhatWeDo}</a>
               <a href="/founder">{t.navFounder}</a>

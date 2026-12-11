@@ -119,7 +119,19 @@ async function requestResult<T>(path: string, init?: RequestInit): Promise<ApiRe
       ...init?.headers,
     },
   });
-  const result = (await response.json()) as ApiResponse<T>;
+  const responseText = await response.text();
+  let result: ApiResponse<T>;
+
+  try {
+    result = responseText ? (JSON.parse(responseText) as ApiResponse<T>) : {};
+  } catch {
+    throw new ApiError(
+      responseText
+        ? `The server returned an invalid response (${response.status}). Please try again.`
+        : `The server returned an empty response (${response.status}). Please make sure the API server is running.`,
+      response.status,
+    );
+  }
 
   if (!response.ok) {
     throw new ApiError(result.error?.message || `Request failed (${response.status}).`, response.status);

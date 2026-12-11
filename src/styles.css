@@ -1039,6 +1039,20 @@ textarea:focus-visible {
   gap: 46px;
 }
 
+.event-memory-section {
+  margin-top: 34px;
+}
+
+.event-memory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.event-memory-grid .gallery-card {
+  height: 230px;
+}
+
 .updates-column {
   min-width: 0;
 }
