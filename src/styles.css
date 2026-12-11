@@ -713,6 +713,10 @@ textarea:focus-visible {
   line-height: 1.9;
 }
 
+.about-mobile-cards {
+  display: none;
+}
+
 .about-content-photo {
   display: block;
   width: 100%;
@@ -2687,6 +2691,282 @@ body {
   }
 }
 
+.about-card-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 2.22fr);
+  align-items: stretch;
+  gap: clamp(22px, 3vw, 44px);
+  margin-top: 28px;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.about-feature-card {
+  position: sticky;
+  top: 110px;
+  display: flex;
+  min-width: 0;
+  min-height: 465px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(26px, 3vw, 42px);
+  box-sizing: border-box;
+  border: 1px solid #eadbd4;
+  border-radius: 20px;
+  background: linear-gradient(150deg, #f0e5e1 0%, #fbf0e8 65%, #f5e6d8 100%);
+}
+
+.about-feature-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #a55c4c;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.about-feature-card h1 {
+  width: 100%;
+  min-width: 0;
+  margin: 54px 0 20px;
+  color: #202e3b;
+  font-family: Manrope, "Noto Sans Tamil", sans-serif;
+  font-size: clamp(23px, 1.8vw, 27px);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.about-feature-card .about-feature-org {
+  margin: 29px 0 0;
+  color: #6f4c45;
+  font-family: Manrope, "Noto Sans Tamil", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.055em;
+  line-height: 1.5;
+}
+
+.about-feature-card > p {
+  margin: 0;
+  color: #4e5e69;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.about-feature-footer {
+  display: grid;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 26px;
+  color: #a55c4c;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.about-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 12px 16px;
+}
+
+.about-info-card {
+  display: flex;
+  min-width: 0;
+  min-height: 228px;
+  flex-direction: column;
+  padding: 15px 14px 14px;
+  border: 1px solid #edf0f0;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 9px 25px rgba(16, 45, 76, 0.055);
+}
+
+.about-info-icon {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 11px;
+  background: #f7eee8;
+  color: #ad7053;
+}
+
+.about-info-card h2 {
+  margin: 17px 0 8px;
+  color: #263746;
+  font-family: Manrope, "Noto Sans Tamil", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.about-card-preview {
+  display: -webkit-box;
+  margin: 0 0 16px;
+  overflow: hidden;
+  color: #64727c;
+  font-size: 13px;
+  line-height: 1.65;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.about-card-details {
+  margin-top: auto;
+}
+
+.about-card-details summary {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid #d9c6ac;
+  color: #a87945;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  list-style: none;
+}
+
+.about-card-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.about-card-details[open] summary svg {
+  transform: rotate(90deg);
+}
+
+.about-card-detail-copy {
+  padding-top: 9px;
+  color: #52616b;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.about-card-detail-copy p {
+  margin: 0 0 10px;
+}
+
+.about-card-detail-copy h3 {
+  margin: 13px 0 5px;
+  color: #2f4858;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.about-card-detail-copy .about-card-bullet {
+  padding-left: 3px;
+}
+
+html[data-theme="dark"] .about-info-card {
+  border-color: rgba(215, 229, 234, 0.14);
+  background: #102a43;
+}
+
+html[data-theme="dark"] .about-info-card h2,
+html[data-theme="dark"] .about-card-detail-copy h3 {
+  color: #eaf4f7;
+}
+
+html[data-theme="dark"] .about-card-preview,
+html[data-theme="dark"] .about-card-detail-copy {
+  color: #bfd0d7;
+}
+
+@media (max-width: 1020px) {
+  .about-card-layout {
+    grid-template-columns: minmax(0, 250px) minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .about-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .about-card-layout {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: 1fr;
+    gap: 15px;
+    margin-top: 20px;
+  }
+
+  .about-feature-card {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    top: auto;
+    min-height: 0;
+    padding: 23px;
+    border-radius: 17px;
+  }
+
+  .about-feature-card h1 {
+    width: 100%;
+    min-width: 0;
+    margin: 16px 0 12px;
+    font-size: clamp(24px, 7vw, 34px);
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .about-feature-card .about-feature-org {
+    width: 100%;
+    overflow-wrap: anywhere;
+    margin-top: 21px;
+    font-size: 12px;
+  }
+
+  .about-feature-card > p {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .about-feature-footer {
+    gap: 4px;
+    padding-top: 17px;
+  }
+
+  .about-card-grid {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .about-info-card {
+    min-height: 0;
+    padding: 16px;
+    border-radius: 15px;
+  }
+
+  .about-info-card h2 {
+    margin-top: 13px;
+    font-size: 17px;
+  }
+
+  .about-card-preview {
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+}
+
 html[data-theme="dark"] {
   color-scheme: dark;
   --navy: #e4f2f0;
@@ -2857,6 +3137,109 @@ html[data-theme="dark"] .theme-toggle {
     border-color: #d9e5e5;
     color: #234b5b;
     background: #fff;
+  }
+}
+
+.site-intro {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #f6fbfc;
+  background: radial-gradient(ellipse at 50% 45%, #1d5960 0%, #123d4a 40%, #102a43 100%);
+  animation: site-intro-appear 700ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.site-intro-glow {
+  position: absolute;
+  width: min(76vw, 580px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(230, 247, 246, .12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 38px rgba(230, 247, 246, .025), 0 0 0 82px rgba(230, 247, 246, .02), 0 0 100px rgba(81, 185, 171, .12);
+  animation: site-intro-ring 1.8s ease-out both;
+}
+
+.site-intro-content {
+  position: relative;
+  display: flex;
+  width: min(90vw, 460px);
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: site-intro-content 900ms cubic-bezier(.2,.75,.25,1) 100ms both;
+}
+
+.site-intro-logo {
+  display: grid;
+  width: clamp(116px, 25vw, 164px);
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 16px 60px rgba(3, 20, 33, .3), 0 0 0 9px rgba(255,255,255,.08);
+}
+
+.site-intro-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.site-intro-rule {
+  width: 48px;
+  height: 2px;
+  margin: 26px 0 18px;
+  border-radius: 5px;
+  background: #7ed4c7;
+}
+
+.site-intro-content strong {
+  font-family: "Manrope", "Noto Sans Tamil", sans-serif;
+  font-size: clamp(19px, 4.2vw, 27px);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.site-intro-content small {
+  margin-top: 8px;
+  color: #c0d9dd;
+  font-size: 13px;
+  letter-spacing: .04em;
+}
+
+.site-intro-leaving {
+  pointer-events: none;
+  animation: site-intro-exit 500ms ease-in both;
+}
+
+@keyframes site-intro-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes site-intro-content {
+  from { opacity: 0; transform: translateY(16px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes site-intro-ring {
+  from { opacity: 0; transform: scale(.82); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes site-intro-exit {
+  to { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-intro, .site-intro-content, .site-intro-glow, .site-intro-leaving {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
   }
 }
 
@@ -4564,6 +4947,113 @@ body {
 }
 
 @media (max-width: 760px) {
+  .is-about-route .about-section {
+    min-height: 0;
+    padding: 26px 0 48px;
+  }
+
+  .about-full {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .about-back-button {
+    margin-bottom: 16px;
+  }
+
+  .about-content {
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .about-content-photo {
+    height: 190px;
+    margin-bottom: 16px;
+    border-radius: 15px;
+  }
+
+  .about-full-detail {
+    display: none;
+  }
+
+  .about-mobile-cards {
+    display: grid;
+    gap: 12px;
+  }
+
+  .about-mobile-card {
+    position: relative;
+    padding: 17px 17px 16px;
+    overflow: hidden;
+    border: 1px solid #e7edf0;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #fff 0%, #f7fbfc 100%);
+    box-shadow: 0 7px 18px rgba(16, 45, 76, 0.055);
+  }
+
+  .about-mobile-card h3 {
+    margin: 0 0 7px;
+    color: #17374b;
+    font-family: Manrope, "Noto Sans Tamil", sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  .about-mobile-card p {
+    margin: 0;
+    color: #526675;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .about-mobile-intro {
+    padding-top: 18px;
+    border-color: #d8e9eb;
+    background: linear-gradient(135deg, #edf8f7, #fff 75%);
+  }
+
+  .about-mobile-intro h3 {
+    padding-right: 32px;
+    font-size: 17px;
+  }
+
+  .about-card-icon {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 10px;
+    background: #dcefed;
+    color: #287b78;
+  }
+
+  .about-mobile-journey > div {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding-top: 9px;
+    color: #526675;
+    font-size: 12px;
+  }
+
+  .about-mobile-journey > div + div {
+    margin-top: 8px;
+    border-top: 1px solid #e8eef0;
+  }
+
+  .about-mobile-journey strong {
+    min-width: 43px;
+    color: #277c7a;
+    font-size: 14px;
+  }
+
   .hero {
     min-height: 0;
   }

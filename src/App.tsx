@@ -466,6 +466,86 @@ const aboutMajorHeadings = new Set([
   "Every Life Matters. Every Effort Counts.",
 ]);
 
+const aboutSectionContent = (() => {
+  const sections: { title: string; lines: string[] }[] = [];
+  let current: { title: string; lines: string[] } | null = null;
+
+  for (const line of fullAboutContent.split("\n").map((item) => item.trim()).filter(Boolean)) {
+    if (line === "ABOUT US" || line === "HEMOPHILIA SOCIETY DINDIGUL (HSD)" || line === "Empowering Lives. Promoting Hope. Building a Better Future.") continue;
+    if (aboutMajorHeadings.has(line)) {
+      current = { title: line, lines: [] };
+      sections.push(current);
+    } else if (current) {
+      current.lines.push(line);
+    }
+  }
+
+  return sections;
+})();
+
+const aboutSectionContentTa = [
+  { title: "நாங்கள் யார்", lines: [
+    "ஹீமோபிலியா மற்றும் பிற இரத்தப்போக்கு குறைபாடுகளுடன் வாழும் மக்களின் வாழ்க்கைத் தரத்தை மேம்படுத்த அர்ப்பணிக்கப்பட்ட பதிவு செய்யப்பட்ட இலாப நோக்கமற்ற அமைப்பு ஹீமோபிலியா சொசைட்டி திண்டுக்கல் (HSD).",
+    "திண்டுக்கல் மாவட்டத்தில் ஹீமோபிலியா உள்ளவர்கள் சரியான நேரத்தில் சிகிச்சை பெறுவதற்குப் பல ஆண்டுகள் சிரமப்பட்டனர். சிகிச்சைக்காக அண்டை மாவட்டங்களுக்கு நீண்ட தூரம் பயணிக்க வேண்டியதால் வலி, உடல் சிரமம் மற்றும் பொருளாதாரச் சுமைகளை எதிர்கொண்டனர். அவசர சிகிச்சை தாமதமானதும் உடல்நல ஆபத்தை ஏற்படுத்தியது.",
+    "இந்தத் தேவையை உணர்ந்து, திரு. A.கவியரசன், B.Sc. தலைமையில் 2019-ஆம் ஆண்டு உள்ளூர் ஆதரவுக் குழு தொடங்கப்பட்டது. யாரும் சரியான மருத்துவ வழிகாட்டுதல் மற்றும் ஆதரவின்றி இருக்கக் கூடாது என்பதே அதன் நோக்கம்.",
+    "குழுவின் தொடர்ச்சியான முயற்சியால், 2023-ஆம் ஆண்டு தமிழ்நாடு அரசின் கீழ் அமைப்பு பதிவு செய்யப்பட்டு ஹீமோபிலியா சொசைட்டி திண்டுக்கல் (HSD) ஆனது.",
+    "இன்று, சரியான நேரத்தில் மருத்துவ உதவி, விழிப்புணர்வு, கல்வி ஆதரவு ஆகியவற்றை வழங்கி, ஹீமோபிலியா உள்ளவர்கள் ஆரோக்கியமாகவும் தன்னம்பிக்கையுடனும் கண்ணியமாகவும் வாழச் சங்கம் உழைக்கிறது.",
+  ] },
+  { title: "எங்கள் நோக்கம்", lines: [
+    "ஹீமோபிலியா உள்ள ஒவ்வொருவருக்கும் உரிய நேரத்தில் மருத்துவ சிகிச்சை, சரியான வழிகாட்டுதல் மற்றும் தேவையான ஆதரவு கிடைப்பதை உறுதி செய்தல்.",
+    "விழிப்புணர்வை வளர்த்தல், கல்வி வாய்ப்புகளுக்கு ஆதரவு அளித்தல், அவசர மருத்துவ உதவியை ஒருங்கிணைத்தல், ஒவ்வொருவரும் தங்கள் இலக்குகளை அடையக்கூடிய அனைவரையும் உள்ளடக்கிய சூழலை உருவாக்குதல் ஆகியவை எங்கள் முயற்சிகள்.",
+  ] },
+  { title: "எங்கள் தொலைநோக்கு", lines: [
+    "ஹீமோபிலியா என்பது கல்வி, வேலைவாய்ப்பு, மருத்துவம் அல்லது தனிநபர் வளர்ச்சிக்குத் தடையாக இல்லாத சமூகத்தை உருவாக்குதல்.",
+    "ஹீமோபிலியா உள்ள அனைவருக்கும் சம வாய்ப்பு, தரமான மருத்துவம், சமூக அங்கீகாரம் கிடைத்து, சுதந்திரமாகவும் கண்ணியமாகவும் வாழும் நம்பிக்கை உருவாகும் எதிர்காலத்தை நோக்கமாகக் கொண்டுள்ளோம்.",
+  ] },
+  { title: "எங்கள் இலக்குகள்", lines: [
+    "• ஹீமோபிலியா மற்றும் பிற இரத்தப்போக்கு குறைபாடுகள் குறித்த விழிப்புணர்வை ஏற்படுத்துதல்.",
+    "• உரிய மருத்துவ சிகிச்சையை சரியான நேரத்தில் பெற உதவுதல்.",
+    "• வழிகாட்டுதல் மற்றும் விழிப்புணர்வு நிகழ்ச்சிகள் மூலம் நோயாளிகளுக்கும் குடும்பங்களுக்கும் துணைநிற்றல்.",
+    "• கல்வியை ஊக்குவித்து, தகுதியான மாணவர்களுக்கு கல்வி உதவித்தொகை வழங்குதல்.",
+    "• அவசர மருத்துவ மற்றும் நிதி உதவியை இயன்றவரை ஒருங்கிணைத்தல்.",
+    "• மேம்பட்ட மருத்துவ வசதிகள் மற்றும் உறைதல் காரணி மருந்துகள் தடையின்றி கிடைக்க வலியுறுத்துதல்.",
+    "• சமூக உள்ளடக்கம், சம வாய்ப்பு மற்றும் தன்னம்பிக்கையை ஊக்குவித்தல்.",
+  ] },
+  { title: "எங்கள் செயல்பாடுகள் மற்றும் சேவைகள்", lines: [
+    "1. மருத்துவ வழிகாட்டுதல் மற்றும் ஆதரவு",
+    "உரிய மருத்துவ வசதிகளை அணுகவும், சிகிச்சை குறித்த வழிகாட்டுதலைப் பெறவும், அவசர நேரங்களில் உதவியைப் பெறவும் ஒருங்கிணைக்கிறோம்.",
+    "2. மாதாந்திர விழிப்புணர்வுக் கூட்டங்கள்",
+    "ஹீமோபிலியா, சிகிச்சை முறைகள், தடுப்பு பராமரிப்பு மற்றும் மருத்துவ முன்னேற்றங்கள் குறித்து உறுப்பினர்களுக்கு விளக்கக் கூட்டங்கள் நடத்துகிறோம்.",
+    "3. கல்வி உதவி மற்றும் உதவித்தொகை",
+    "ஹீமோபிலியா உள்ள மாணவர்கள் தடையின்றிப் படிப்பைத் தொடர கல்வி உதவியும் ஊக்கமும் வழங்குகிறோம்.",
+    "4. அவசர மருத்துவ உதவி",
+    "அவசர மருத்துவத் தேவைகள் மற்றும் எதிர்பாராத சிகிச்சைச் செலவுகளின்போது நோயாளிகளுக்கும் குடும்பங்களுக்கும் ஆதரவை ஒருங்கிணைக்கிறோம்.",
+    "5. குடும்ப மற்றும் சமூக ஆதரவு",
+    "ஆலோசனை, விழிப்புணர்வு மற்றும் சமூகப் பங்கேற்பு மூலம் நோயாளிகள் மற்றும் குடும்பங்களுக்கிடையிலான ஆதரவு வலையமைப்பை வலுப்படுத்துகிறோம்.",
+  ] },
+  { title: "எங்கள் பயணம்", lines: [
+    "• 2019 – தொடக்கம்",
+    "திண்டுக்கல் மாவட்டத்தில் ஹீமோபிலியா உள்ளவர்கள் எதிர்கொண்ட மருத்துவச் சவால்களுக்குத் தீர்வு காண, திரு. A.கவியரசன், B.Sc. தலைமையில் ஆதரவுக் குழு தொடங்கப்பட்டது.",
+    "• 2023 – அதிகாரப்பூர்வப் பதிவு",
+    "தமிழ்நாடு அரசின் கீழ் ஹீமோபிலியா சொசைட்டி திண்டுக்கல் என்ற பெயரில் அமைப்பு பதிவு செய்யப்பட்டது.",
+    "• தொடரும் சமூகப் பணி",
+    "உறுப்பினர்களுக்காக விழிப்புணர்வு நிகழ்ச்சிகள், கல்வி உதவி, மருத்துவ வழிகாட்டுதல் மற்றும் நலத்திட்டங்கள் தொடர்ந்து நடத்தப்படுகின்றன.",
+    "• இன்று – வலுவான ஆதரவு வலையமைப்பு",
+    "70 உறுப்பினர்களுடன், மருத்துவ அணுகலை மேம்படுத்தவும் விழிப்புணர்வை வளர்க்கவும் புதிய வாய்ப்புகளை உருவாக்கவும் சங்கம் தொடர்ந்து செயல்படுகிறது.",
+  ] },
+  { title: "எங்கள் நிர்வாகக் குழு", lines: [
+    "ஹீமோபிலியா உள்ளவர்களின் நலன் மற்றும் முன்னேற்றத்திற்காக அர்ப்பணிப்புடன் செயல்படும் குழு, சங்கத்தின் முயற்சிகளுக்கு வழிகாட்டுகிறது.",
+    "• திரு. A.கவியரசன்", "• திருமதி G.பரமேஸ்வரி", "• திரு. M.பிரவீன் செல்வ பிரபு", "• திரு. P.அய்யனார்", "• திரு. M.ஜேம்ஸ் ஜான் பால்", "• திரு. T.பிரவீன்", "• திரு. R.கார்த்திகேயன்", "• டாக்டர் T.காசிவிஸ்வநாதன், இரத்தவியல் நிபுணர்",
+  ] },
+  { title: "எங்கள் பலம்", lines: [
+    "2019 – தொடங்கிய ஆண்டு", "2023 – அதிகாரப்பூர்வமாகப் பதிவு செய்யப்பட்ட ஆண்டு", "70+ – பதிவு செய்த உறுப்பினர்கள்", "தொடர்ந்து – சமூக நலப் பணிகள்",
+  ] },
+  { title: "எங்களுடன் இணையுங்கள்", lines: [
+    "ஹீமோபிலியா ஒருவரின் எதிர்காலத்தையோ கனவுகளையோ தீர்மானிக்கக் கூடாது என்று நம்புகிறோம்.",
+    "சரியான நேர சிகிச்சை, வழிகாட்டுதல், கல்வி வாய்ப்புகள் மற்றும் சமூக ஆதரவுடன் ஹீமோபிலியா உள்ளவர்கள் நிறைவான, தன்னம்பிக்கையான, சுதந்திரமான வாழ்க்கையை வாழ முடியும்.",
+    "இந்த இலக்கை கூட்டு முயற்சி, அக்கறை மற்றும் அர்ப்பணிப்பான சமூகப் பணியின் மூலம் நனவாக்க ஹீமோபிலியா சொசைட்டி திண்டுக்கல் தொடர்ந்து செயல்படுகிறது.",
+    "தனிநபர்கள், மருத்துவப் பணியாளர்கள், நிறுவனங்கள், நன்கொடையாளர்கள், வணிக அமைப்புகள் மற்றும் நலன் விரும்பிகள் இந்தப் பணியில் எங்களுடன் இணைய அன்புடன் அழைக்கிறோம்.",
+    "ஒன்றிணைந்து மாற்றத்தை உருவாக்கி, சிறந்த எதிர்காலத்தைக் கட்டியெழுப்புவோம்.",
+  ] },
+];
+
 const serviceIcons: Record<string, LucideIcon> = {
   "heart-pulse": HeartPulse,
   megaphone: MessageCircle,
@@ -489,6 +569,14 @@ function formatDate(date: string, language: Language) {
 
 export default function App() {
   const [language, setLanguage] = useState<Language>("ta");
+  const [showIntro, setShowIntro] = useState(() => {
+    try {
+      return window.sessionStorage.getItem("hsd-intro-seen") !== "true";
+    } catch {
+      return true;
+    }
+  });
+  const [introLeaving, setIntroLeaving] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">(() => {
     try {
       return window.localStorage.getItem("hsd-theme-v2") === "dark" ? "dark" : "light";
@@ -505,6 +593,21 @@ export default function App() {
   const [apiUnavailable, setApiUnavailable] = useState(false);
   const t = copy[language];
   const isAboutRoute = window.location.pathname === "/about";
+
+  useEffect(() => {
+    if (!showIntro) return;
+    try {
+      window.sessionStorage.setItem("hsd-intro-seen", "true");
+    } catch {
+      // Keep the intro available when browser storage is unavailable.
+    }
+    const leaveTimer = window.setTimeout(() => setIntroLeaving(true), 1700);
+    const removeTimer = window.setTimeout(() => setShowIntro(false), 2200);
+    return () => {
+      window.clearTimeout(leaveTimer);
+      window.clearTimeout(removeTimer);
+    };
+  }, [showIntro]);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -610,6 +713,17 @@ export default function App() {
 
   return (
     <>
+      {showIntro && (
+        <div className={`site-intro${introLeaving ? " site-intro-leaving" : ""}`} role="status" aria-label="Hemophilia Society Dindigul">
+          <div className="site-intro-glow" />
+          <div className="site-intro-content">
+            <span className="site-intro-logo"><img src="/hsd-logo.png" alt="" /></span>
+            <span className="site-intro-rule" />
+            <strong>Hemophilia Society Dindigul</strong>
+            <small>Together for a better life.</small>
+          </div>
+        </div>
+      )}
       <div className="topline">
         <div className="container topline-inner">
           <span>
@@ -683,24 +797,39 @@ export default function App() {
                 <ArrowLeft size={16} aria-hidden="true" />
                 {t.backToHome}
               </a>
-              <div className="section-heading about-full-heading">
-                <div className="eyebrow"><span />{t.aboutLabel}</div>
-              </div>
-              <article className="about-content">
-                <img
-                  className="about-content-photo"
-                  src="https://images.unsplash.com/photo-1692269726060-9c604e06f63b?auto=format&fit=crop&w=1600&q=85"
-                  alt="Indian students in school uniforms studying and writing in their classroom"
-                />
-                {fullAboutContent.split("\n").map((line, index) =>
-                  line.trim() === "" ? (
-                    <span className="about-content-gap" key={`gap-${index}`} />
-                  ) : aboutMajorHeadings.has(line) || /^\d+\.\s/.test(line) || /^•\s+(?:2019|2023|Continuous|Today)/.test(line) ? (
-                    <h3 className="about-content-heading" key={`heading-${index}`}>{line}</h3>
-                  ) : (
-                    <p className={line.startsWith("•") ? "about-content-bullet" : undefined} key={`text-${index}`}>{line}</p>
-                  ),
-                )}
+              <article className="about-content about-card-layout">
+                <aside className="about-feature-card">
+                  <div className="about-feature-kicker"><HeartHandshake size={16} /> {t.aboutLabel}</div>
+                  <h2 className="about-feature-org">HEMOPHILIA SOCIETY DINDIGUL (HSD)</h2>
+                  <h1>{language === "ta" ? <>வாழ்வை மேம்படுத்துவோம்,<br />நம்பிக்கையை வளர்ப்போம்.</> : <>Empowering Lives,<br />Promoting Hope.</>}</h1>
+                  <p>{language === "ta" ? "இரத்தப்போக்கு குறைபாடுகளால் பாதிக்கப்பட்டவர்கள் சிகிச்சை, ஆதரவு மற்றும் சிறந்த எதிர்காலத்தைப் பெற ஹீமோபிலியா சொசைட்டி திண்டுக்கல் துணைநிற்கிறது." : "Hemophilia Society Dindigul works to ensure people affected by bleeding disorders can access care, support and a brighter future."}</p>
+                  <div className="about-feature-footer"><span>{language === "ta" ? "அக்கறை. ஆதரவு. முன்னேற்றம்." : "Care. Support. Empowerment."}</span><span>{language === "ta" ? "ஒவ்வொரு உயிரும் முக்கியம்." : "Every life matters."}</span></div>
+                </aside>
+                <div className="about-card-grid">
+                  {aboutSectionContent.map((englishSection, index) => {
+                    const section = language === "ta" ? aboutSectionContentTa[index] : englishSection;
+                    const Icon = [UsersRound, HeartPulse, ShieldCheck, CheckCircle2, HandHeart, BookOpen, CalendarDays, UsersRound, HeartHandshake, ArrowRight][index % 10];
+                    const preview = section?.lines[0] || "Learn more about our work and community.";
+                    if (!section) return null;
+                    return (
+                      <section className="about-info-card" key={section.title}>
+                        <span className="about-info-icon"><Icon size={19} strokeWidth={1.8} /></span>
+                        <h2>{section.title}</h2>
+                        <p className="about-card-preview">{preview}</p>
+                        <details className="about-card-details">
+                          <summary><span>{language === "ta" ? "மேலும் வாசிக்க" : "READ MORE"}</span><ArrowRight size={16} aria-hidden="true" /></summary>
+                          <div className="about-card-detail-copy">
+                            {section.lines.map((line, lineIndex) =>
+                              /^\d+\.\s/.test(line) ? <h3 key={lineIndex}>{line}</h3> :
+                                (line.startsWith("\u2022") || line.startsWith("\u00e2\u20ac\u00a2")) ? <p className="about-card-bullet" key={lineIndex}>{line}</p> :
+                                  <p key={lineIndex}>{line}</p>,
+                            )}
+                          </div>
+                        </details>
+                      </section>
+                    );
+                  })}
+                </div>
               </article>
             </div>
           </section>
