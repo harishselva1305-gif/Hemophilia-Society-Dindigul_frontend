@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
-  Accessibility,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
@@ -9,7 +8,7 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
-  ChevronRight,
+  ChevronDown,
   Copy,
   ExternalLink,
   GraduationCap,
@@ -27,7 +26,6 @@ import {
   Sun,
   UsersRound,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import {
   getMembershipTypes,
@@ -40,7 +38,6 @@ import {
   type GalleryImage,
   type MembershipType,
   type PublicBootstrap,
-  type Service,
 } from "./api";
 
 type Language = "en" | "ta";
@@ -52,6 +49,8 @@ const copy = {
     navHome: "Home",
     navServices: "Our Services",
     navGallery: "Gallery",
+    navWhatWeDo: "What We Do",
+    navFounder: "About the Founder",
     navEvents: "Events & news",
     navContact: "Contact",
     navDonate: "Donate now",
@@ -156,6 +155,8 @@ const copy = {
     navHome: "முகப்பு",
     navServices: "எங்கள் சேவைகள்",
     navGallery: "படத்தொகுப்பு",
+    navWhatWeDo: "எங்கள் செயல்பாடுகள்",
+    navFounder: "நிறுவனர் பற்றி",
     navEvents: "செய்திகள் மற்றும் நிகழ்வுகள்",
     navContact: "தொடர்பு",
     navDonate: "நன்கொடை அளிக்கவும்",
@@ -256,65 +257,6 @@ const copy = {
   },
 } as const;
 
-const fallbackServices: Service[] = [
-  {
-    id: "medical-support",
-    slug: "medical-support",
-    titleEn: "Medical support & guidance",
-    titleTa: "மருத்துவ ஆதரவு மற்றும் வழிகாட்டுதல்",
-    descriptionEn:
-      "Help understanding care pathways and where to seek clinical support. This does not replace a doctor's advice.",
-    descriptionTa:
-      "பராமரிப்பு வழிகள் மற்றும் மருத்துவ உதவியை எங்கே நாடுவது என்பதில் வழிகாட்டுதல். இது மருத்துவர் ஆலோசனைக்கு மாற்றாகாது.",
-    icon: "heart-pulse",
-  },
-  {
-    id: "awareness",
-    slug: "awareness",
-    titleEn: "Awareness & health programmes",
-    titleTa: "விழிப்புணர்வு மற்றும் நல நிகழ்ச்சிகள்",
-    descriptionEn: "Programmes that help families, schools, and the wider public understand hemophilia.",
-    descriptionTa: "குடும்பங்கள், பள்ளிகள் மற்றும் பொதுமக்களுக்கு ஹீமோபிலியாவைப் புரியவைக்கும் நிகழ்ச்சிகள்.",
-    icon: "megaphone",
-  },
-  {
-    id: "support-groups",
-    slug: "support-groups",
-    titleEn: "Support groups",
-    titleTa: "ஆதரவு குழுக்கள்",
-    descriptionEn: "A welcoming space for families to meet others who understand the condition.",
-    descriptionTa: "இந்த நிலையைப் புரிந்துகொண்ட பிற குடும்பங்களைச் சந்திக்கும் அன்பான இடம்.",
-    icon: "users",
-  },
-  {
-    id: "education",
-    slug: "education",
-    titleEn: "Education support",
-    titleTa: "கல்வி ஆதரவு",
-    descriptionEn: "Information and referrals for students who need help continuing their education.",
-    descriptionTa: "கல்வியைத் தொடர உதவி தேவைப்படும் மாணவர்களுக்கான தகவலும் வழிகாட்டலும்.",
-    icon: "graduation-cap",
-  },
-  {
-    id: "physiotherapy",
-    slug: "physiotherapy",
-    titleEn: "Physiotherapy support",
-    titleTa: "இயன்முறை சிகிச்சை ஆதரவு",
-    descriptionEn: "Encouragement toward physiotherapy and joint care as advised by clinicians.",
-    descriptionTa: "மருத்துவர்கள் பரிந்துரைக்கும் இயன்முறை சிகிச்சை மற்றும் மூட்டு பராமரிப்பை ஊக்குவித்தல்.",
-    icon: "accessibility",
-  },
-  {
-    id: "community-welfare",
-    slug: "community-welfare",
-    titleEn: "Community welfare",
-    titleTa: "சமூக நலன்",
-    descriptionEn: "Local welfare activities organised with members and volunteers.",
-    descriptionTa: "உறுப்பினர்கள் மற்றும் தன்னார்வலர்களுடன் நடைபெறும் உள்ளூர் நலச் செயல்பாடுகள்.",
-    icon: "hand-heart",
-  },
-];
-
 const fallbackMembershipTypes: MembershipType[] = [
   { id: "offline-person-with-hemophilia", nameEn: "Person with hemophilia", nameTa: "ஹீமோபிலியா உள்ளவர்", descriptionEn: null, descriptionTa: null },
   { id: "offline-family-member", nameEn: "Family member", nameTa: "குடும்ப உறுப்பினர்", descriptionEn: null, descriptionTa: null },
@@ -322,238 +264,6 @@ const fallbackMembershipTypes: MembershipType[] = [
   { id: "offline-well-wisher", nameEn: "Well-wisher", nameTa: "நலன் விரும்பி", descriptionEn: null, descriptionTa: null },
   { id: "offline-medical-professional", nameEn: "Medical professional", nameTa: "மருத்துவ நிபுணர்", descriptionEn: null, descriptionTa: null },
 ];
-
-const fullAboutContent = `ABOUT US
-
-HEMOPHILIA SOCIETY DINDIGUL (HSD)
-
-Empowering Lives. Promoting Hope. Building a Better Future.
-
-Who We Are
-
-Hemophilia Society Dindigul (HSD) is a registered non-profit organization committed to improving the quality of life of people living with Hemophilia and other bleeding disorders.
-
-For many years, individuals affected by Hemophilia in Dindigul district faced significant challenges in accessing timely and appropriate medical treatment. Many were forced to travel hundreds of kilometres to neighbouring districts for treatment, often experiencing severe pain, physical difficulties and financial hardships. Delays in receiving essential medical care, particularly during emergencies, posed serious risks to their health and well-being.
-
-Recognizing these challenges and understanding the urgent need for local support, a Hemophilia Support Group was established in 2019 under the leadership of Mr. A.KAVIYARASAN, B.Sc., with a vision to ensure that no person affected by Hemophilia should be left without proper medical guidance and support.
-
-With continued dedication and collective efforts, the group was officially registered under the Government of Tamil Nadu in 2023 and evolved into Hemophilia Society Dindigul (HSD).
-
-Today, the Society continues to work towards ensuring timely medical assistance, creating awareness, promoting education and empowering individuals affected by Hemophilia to lead healthier, more independent and dignified lives.
-
-Our Mission
-
-To ensure that every individual affected by Hemophilia has access to timely medical care, proper guidance and necessary support.
-
-We strive to promote awareness, support educational opportunities, facilitate emergency medical assistance and create an inclusive environment where individuals can pursue their goals without being limited by their condition.
-
-Our Vision
-
-To build a society where Hemophilia is never a barrier to education, employment, healthcare or personal development.
-
-We envision a future where every person affected by Hemophilia enjoys equal opportunities, access to quality healthcare, social acceptance and the confidence to live an independent and dignified life.
-
-Our Objectives
-
-• To promote awareness about Hemophilia and other bleeding disorders.
-• To facilitate timely access to appropriate medical treatment.
-• To support patients and their families through guidance and awareness programmes.
-• To encourage education and provide scholarship assistance to deserving students.
-• To coordinate emergency medical and financial assistance whenever possible.
-• To advocate for better healthcare facilities and uninterrupted availability of essential clotting factor medicines.
-• To promote social inclusion, equal opportunities and self-confidence among affected individuals.
-
-Our Activities & Services
-
-1. Medical Guidance & Support
-
-Facilitating access to appropriate medical facilities, treatment guidance and support during medical emergencies.
-
-2. Monthly Awareness Meetings
-
-Conducting regular meetings to educate members about Hemophilia, treatment options, preventive care and healthcare developments.
-
-3. Educational Support & Scholarships
-
-Encouraging students affected by Hemophilia through scholarships and educational assistance to help them continue their studies without interruption.
-
-4. Emergency Medical Assistance
-
-Coordinating support for urgent medical needs and unexpected healthcare expenses to help patients and their families during difficult times.
-
-5. Family & Community Support
-
-Strengthening the support network among patients and families through counselling guidance, awareness and community participation.
-
-Our Journey
-
-• 2019 – The Beginning
-
-  A Hemophilia Support Group was established under the leadership of Mr. A.KAVIYARASAN, B.Sc., to address the healthcare challenges faced by people with Hemophilia in Dindigul district.
-
-• 2023 – Official Registration
-
-  The organization was officially registered under the Government of Tamil Nadu as Hemophilia Society Dindigul.
-
-• Continuous Community Service
-
-  Regular awareness programmes, educational assistance, medical guidance and various welfare initiatives have been carried out for the benefit of members.
-
-• Today – A Stronger Support Network
-
-  With 70 members, the Society continues its mission of improving healthcare access, promoting awareness and creating better opportunities for people affected by Hemophilia.
-
-Our Leadership – Committee Members
-
-The Society's activities and initiatives are guided by a dedicated team committed to the welfare and empowerment of people affected by Hemophilia.
-
-• Mr. A.Kaviyarasan
-• Mrs. G.Parameswari
-• Mr. M.Pravin Selva Prabhu
-• Mr. P.Ayyanar
-• Mr. M.James John Paul
-• Mr. T.Praveen
-• Mr. R.Karthikeyan
-• Dr. T.Kasiviswanathan, Hematologist
-
-Our Strength
-
-2019
-Year of Establishment
-
-2023
-Year of Official Registration
-
-70+
-Registered Members
-
-Ongoing
-Community Welfare Initiatives
-
-Join Hands With Us
-
-We believe that Hemophilia should never define a person's future or limit their dreams.
-
-With timely treatment, proper guidance, educational opportunities and community support, individuals affected by Hemophilia can lead fulfilling, confident and independent lives.
-
-Hemophilia Society Dindigul remains committed to making this vision a reality through collective efforts, compassion and dedicated community service.
-
-We invite individuals, healthcare professionals, institutions, philanthropists, corporate organizations and well-wishers to join hands with us in this mission.
-
-Together, we can make a difference. Together, we can build a better future.
-
-HEMOPHILIA SOCIETY DINDIGUL
-
-Care. Support. Empowerment.
-
-Every Life Matters. Every Effort Counts.`;
-
-const aboutMajorHeadings = new Set([
-  "ABOUT US",
-  "HEMOPHILIA SOCIETY DINDIGUL (HSD)",
-  "Empowering Lives. Promoting Hope. Building a Better Future.",
-  "Who We Are",
-  "Our Mission",
-  "Our Vision",
-  "Our Objectives",
-  "Our Activities & Services",
-  "Our Journey",
-  "Our Leadership – Committee Members",
-  "Our Strength",
-  "Join Hands With Us",
-  "HEMOPHILIA SOCIETY DINDIGUL",
-  "Care. Support. Empowerment.",
-  "Every Life Matters. Every Effort Counts.",
-]);
-
-const aboutSectionContent = (() => {
-  const sections: { title: string; lines: string[] }[] = [];
-  let current: { title: string; lines: string[] } | null = null;
-
-  for (const line of fullAboutContent.split("\n").map((item) => item.trim()).filter(Boolean)) {
-    if (line === "ABOUT US" || line === "HEMOPHILIA SOCIETY DINDIGUL (HSD)" || line === "Empowering Lives. Promoting Hope. Building a Better Future.") continue;
-    if (aboutMajorHeadings.has(line)) {
-      current = { title: line, lines: [] };
-      sections.push(current);
-    } else if (current) {
-      current.lines.push(line);
-    }
-  }
-
-  return sections;
-})();
-
-const aboutSectionContentTa = [
-  { title: "நாங்கள் யார்", lines: [
-    "ஹீமோபிலியா மற்றும் பிற இரத்தப்போக்கு குறைபாடுகளுடன் வாழும் மக்களின் வாழ்க்கைத் தரத்தை மேம்படுத்த அர்ப்பணிக்கப்பட்ட பதிவு செய்யப்பட்ட இலாப நோக்கமற்ற அமைப்பு ஹீமோபிலியா சொசைட்டி திண்டுக்கல் (HSD).",
-    "திண்டுக்கல் மாவட்டத்தில் ஹீமோபிலியா உள்ளவர்கள் சரியான நேரத்தில் சிகிச்சை பெறுவதற்குப் பல ஆண்டுகள் சிரமப்பட்டனர். சிகிச்சைக்காக அண்டை மாவட்டங்களுக்கு நீண்ட தூரம் பயணிக்க வேண்டியதால் வலி, உடல் சிரமம் மற்றும் பொருளாதாரச் சுமைகளை எதிர்கொண்டனர். அவசர சிகிச்சை தாமதமானதும் உடல்நல ஆபத்தை ஏற்படுத்தியது.",
-    "இந்தத் தேவையை உணர்ந்து, திரு. A.கவியரசன், B.Sc. தலைமையில் 2019-ஆம் ஆண்டு உள்ளூர் ஆதரவுக் குழு தொடங்கப்பட்டது. யாரும் சரியான மருத்துவ வழிகாட்டுதல் மற்றும் ஆதரவின்றி இருக்கக் கூடாது என்பதே அதன் நோக்கம்.",
-    "குழுவின் தொடர்ச்சியான முயற்சியால், 2023-ஆம் ஆண்டு தமிழ்நாடு அரசின் கீழ் அமைப்பு பதிவு செய்யப்பட்டு ஹீமோபிலியா சொசைட்டி திண்டுக்கல் (HSD) ஆனது.",
-    "இன்று, சரியான நேரத்தில் மருத்துவ உதவி, விழிப்புணர்வு, கல்வி ஆதரவு ஆகியவற்றை வழங்கி, ஹீமோபிலியா உள்ளவர்கள் ஆரோக்கியமாகவும் தன்னம்பிக்கையுடனும் கண்ணியமாகவும் வாழச் சங்கம் உழைக்கிறது.",
-  ] },
-  { title: "எங்கள் நோக்கம்", lines: [
-    "ஹீமோபிலியா உள்ள ஒவ்வொருவருக்கும் உரிய நேரத்தில் மருத்துவ சிகிச்சை, சரியான வழிகாட்டுதல் மற்றும் தேவையான ஆதரவு கிடைப்பதை உறுதி செய்தல்.",
-    "விழிப்புணர்வை வளர்த்தல், கல்வி வாய்ப்புகளுக்கு ஆதரவு அளித்தல், அவசர மருத்துவ உதவியை ஒருங்கிணைத்தல், ஒவ்வொருவரும் தங்கள் இலக்குகளை அடையக்கூடிய அனைவரையும் உள்ளடக்கிய சூழலை உருவாக்குதல் ஆகியவை எங்கள் முயற்சிகள்.",
-  ] },
-  { title: "எங்கள் தொலைநோக்கு", lines: [
-    "ஹீமோபிலியா என்பது கல்வி, வேலைவாய்ப்பு, மருத்துவம் அல்லது தனிநபர் வளர்ச்சிக்குத் தடையாக இல்லாத சமூகத்தை உருவாக்குதல்.",
-    "ஹீமோபிலியா உள்ள அனைவருக்கும் சம வாய்ப்பு, தரமான மருத்துவம், சமூக அங்கீகாரம் கிடைத்து, சுதந்திரமாகவும் கண்ணியமாகவும் வாழும் நம்பிக்கை உருவாகும் எதிர்காலத்தை நோக்கமாகக் கொண்டுள்ளோம்.",
-  ] },
-  { title: "எங்கள் இலக்குகள்", lines: [
-    "• ஹீமோபிலியா மற்றும் பிற இரத்தப்போக்கு குறைபாடுகள் குறித்த விழிப்புணர்வை ஏற்படுத்துதல்.",
-    "• உரிய மருத்துவ சிகிச்சையை சரியான நேரத்தில் பெற உதவுதல்.",
-    "• வழிகாட்டுதல் மற்றும் விழிப்புணர்வு நிகழ்ச்சிகள் மூலம் நோயாளிகளுக்கும் குடும்பங்களுக்கும் துணைநிற்றல்.",
-    "• கல்வியை ஊக்குவித்து, தகுதியான மாணவர்களுக்கு கல்வி உதவித்தொகை வழங்குதல்.",
-    "• அவசர மருத்துவ மற்றும் நிதி உதவியை இயன்றவரை ஒருங்கிணைத்தல்.",
-    "• மேம்பட்ட மருத்துவ வசதிகள் மற்றும் உறைதல் காரணி மருந்துகள் தடையின்றி கிடைக்க வலியுறுத்துதல்.",
-    "• சமூக உள்ளடக்கம், சம வாய்ப்பு மற்றும் தன்னம்பிக்கையை ஊக்குவித்தல்.",
-  ] },
-  { title: "எங்கள் செயல்பாடுகள் மற்றும் சேவைகள்", lines: [
-    "1. மருத்துவ வழிகாட்டுதல் மற்றும் ஆதரவு",
-    "உரிய மருத்துவ வசதிகளை அணுகவும், சிகிச்சை குறித்த வழிகாட்டுதலைப் பெறவும், அவசர நேரங்களில் உதவியைப் பெறவும் ஒருங்கிணைக்கிறோம்.",
-    "2. மாதாந்திர விழிப்புணர்வுக் கூட்டங்கள்",
-    "ஹீமோபிலியா, சிகிச்சை முறைகள், தடுப்பு பராமரிப்பு மற்றும் மருத்துவ முன்னேற்றங்கள் குறித்து உறுப்பினர்களுக்கு விளக்கக் கூட்டங்கள் நடத்துகிறோம்.",
-    "3. கல்வி உதவி மற்றும் உதவித்தொகை",
-    "ஹீமோபிலியா உள்ள மாணவர்கள் தடையின்றிப் படிப்பைத் தொடர கல்வி உதவியும் ஊக்கமும் வழங்குகிறோம்.",
-    "4. அவசர மருத்துவ உதவி",
-    "அவசர மருத்துவத் தேவைகள் மற்றும் எதிர்பாராத சிகிச்சைச் செலவுகளின்போது நோயாளிகளுக்கும் குடும்பங்களுக்கும் ஆதரவை ஒருங்கிணைக்கிறோம்.",
-    "5. குடும்ப மற்றும் சமூக ஆதரவு",
-    "ஆலோசனை, விழிப்புணர்வு மற்றும் சமூகப் பங்கேற்பு மூலம் நோயாளிகள் மற்றும் குடும்பங்களுக்கிடையிலான ஆதரவு வலையமைப்பை வலுப்படுத்துகிறோம்.",
-  ] },
-  { title: "எங்கள் பயணம்", lines: [
-    "• 2019 – தொடக்கம்",
-    "திண்டுக்கல் மாவட்டத்தில் ஹீமோபிலியா உள்ளவர்கள் எதிர்கொண்ட மருத்துவச் சவால்களுக்குத் தீர்வு காண, திரு. A.கவியரசன், B.Sc. தலைமையில் ஆதரவுக் குழு தொடங்கப்பட்டது.",
-    "• 2023 – அதிகாரப்பூர்வப் பதிவு",
-    "தமிழ்நாடு அரசின் கீழ் ஹீமோபிலியா சொசைட்டி திண்டுக்கல் என்ற பெயரில் அமைப்பு பதிவு செய்யப்பட்டது.",
-    "• தொடரும் சமூகப் பணி",
-    "உறுப்பினர்களுக்காக விழிப்புணர்வு நிகழ்ச்சிகள், கல்வி உதவி, மருத்துவ வழிகாட்டுதல் மற்றும் நலத்திட்டங்கள் தொடர்ந்து நடத்தப்படுகின்றன.",
-    "• இன்று – வலுவான ஆதரவு வலையமைப்பு",
-    "70 உறுப்பினர்களுடன், மருத்துவ அணுகலை மேம்படுத்தவும் விழிப்புணர்வை வளர்க்கவும் புதிய வாய்ப்புகளை உருவாக்கவும் சங்கம் தொடர்ந்து செயல்படுகிறது.",
-  ] },
-  { title: "எங்கள் நிர்வாகக் குழு", lines: [
-    "ஹீமோபிலியா உள்ளவர்களின் நலன் மற்றும் முன்னேற்றத்திற்காக அர்ப்பணிப்புடன் செயல்படும் குழு, சங்கத்தின் முயற்சிகளுக்கு வழிகாட்டுகிறது.",
-    "• திரு. A.கவியரசன்", "• திருமதி G.பரமேஸ்வரி", "• திரு. M.பிரவீன் செல்வ பிரபு", "• திரு. P.அய்யனார்", "• திரு. M.ஜேம்ஸ் ஜான் பால்", "• திரு. T.பிரவீன்", "• திரு. R.கார்த்திகேயன்", "• டாக்டர் T.காசிவிஸ்வநாதன், இரத்தவியல் நிபுணர்",
-  ] },
-  { title: "எங்கள் பலம்", lines: [
-    "2019 – தொடங்கிய ஆண்டு", "2023 – அதிகாரப்பூர்வமாகப் பதிவு செய்யப்பட்ட ஆண்டு", "70+ – பதிவு செய்த உறுப்பினர்கள்", "தொடர்ந்து – சமூக நலப் பணிகள்",
-  ] },
-  { title: "எங்களுடன் இணையுங்கள்", lines: [
-    "ஹீமோபிலியா ஒருவரின் எதிர்காலத்தையோ கனவுகளையோ தீர்மானிக்கக் கூடாது என்று நம்புகிறோம்.",
-    "சரியான நேர சிகிச்சை, வழிகாட்டுதல், கல்வி வாய்ப்புகள் மற்றும் சமூக ஆதரவுடன் ஹீமோபிலியா உள்ளவர்கள் நிறைவான, தன்னம்பிக்கையான, சுதந்திரமான வாழ்க்கையை வாழ முடியும்.",
-    "இந்த இலக்கை கூட்டு முயற்சி, அக்கறை மற்றும் அர்ப்பணிப்பான சமூகப் பணியின் மூலம் நனவாக்க ஹீமோபிலியா சொசைட்டி திண்டுக்கல் தொடர்ந்து செயல்படுகிறது.",
-    "தனிநபர்கள், மருத்துவப் பணியாளர்கள், நிறுவனங்கள், நன்கொடையாளர்கள், வணிக அமைப்புகள் மற்றும் நலன் விரும்பிகள் இந்தப் பணியில் எங்களுடன் இணைய அன்புடன் அழைக்கிறோம்.",
-    "ஒன்றிணைந்து மாற்றத்தை உருவாக்கி, சிறந்த எதிர்காலத்தைக் கட்டியெழுப்புவோம்.",
-  ] },
-];
-
-const serviceIcons: Record<string, LucideIcon> = {
-  "heart-pulse": HeartPulse,
-  megaphone: MessageCircle,
-  users: UsersRound,
-  "graduation-cap": GraduationCap,
-  accessibility: Accessibility,
-  "hand-heart": HandHeart,
-};
 
 function localize<T extends { titleEn: string; titleTa: string }>(item: T, language: Language) {
   return language === "ta" ? item.titleTa : item.titleEn;
@@ -568,7 +278,13 @@ function formatDate(date: string, language: Language) {
 }
 
 export default function App() {
-  const [language, setLanguage] = useState<Language>("ta");
+  const [language, setLanguage] = useState<Language>(() => {
+    try {
+      return window.localStorage.getItem("hsd-language-v2") === "ta" ? "ta" : "en";
+    } catch {
+      return "en";
+    }
+  });
   const [showIntro, setShowIntro] = useState(() => {
     try {
       return window.sessionStorage.getItem("hsd-intro-seen") !== "true";
@@ -585,6 +301,7 @@ export default function App() {
     }
   });
   const [menuOpen, setMenuOpen] = useState(false);
+  const [whatWeDoOpen, setWhatWeDoOpen] = useState(false);
   const [bootstrap, setBootstrap] = useState<PublicBootstrap | null>(null);
   const [galleryPreview, setGalleryPreview] = useState<GalleryImage | null>(null);
   const galleryCloseRef = useRef<HTMLButtonElement>(null);
@@ -593,6 +310,7 @@ export default function App() {
   const [apiUnavailable, setApiUnavailable] = useState(false);
   const t = copy[language];
   const isAboutRoute = window.location.pathname === "/about";
+  const isFounderRoute = window.location.pathname === "/founder";
 
   useEffect(() => {
     if (!showIntro) return;
@@ -611,6 +329,11 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = language;
+    try {
+      window.localStorage.setItem("hsd-language-v2", language);
+    } catch {
+      // Keep the selected language active for this page when storage is unavailable.
+    }
   }, [language]);
 
   useEffect(() => {
@@ -673,7 +396,6 @@ export default function App() {
   const settings = bootstrap?.settings;
   const homePage = bootstrap?.pages.find((page) => page.slug === "home");
   const homeExtra = homePage?.extra;
-  const services = bootstrap?.services.length ? bootstrap.services : fallbackServices;
   const organizationName =
     language === "ta"
       ? settings?.orgNameTa || "ஹீமோபிலியா சங்கம் திண்டுக்கல்"
@@ -708,7 +430,10 @@ export default function App() {
     (language === "ta" ? homeExtra?.heroTitleTa : homeExtra?.heroTitleEn) || t.heroTitle;
   const heroBody = (language === "ta" ? homeExtra?.heroTextTa : homeExtra?.heroTextEn) || t.heroBody;
 
-  const closeMenu = () => setMenuOpen(false);
+  const closeMenu = () => {
+    setMenuOpen(false);
+    setWhatWeDoOpen(false);
+  };
   const sectionHref = (section: string) => `${isAboutRoute ? "/" : ""}#${section}`;
 
   return (
@@ -758,7 +483,21 @@ export default function App() {
           <nav className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Main navigation">
             <a href={sectionHref("home")} onClick={closeMenu}>{t.navHome}</a>
             <a href="/about" onClick={closeMenu}>{t.navAbout}</a>
-            <a href={sectionHref("services")} onClick={closeMenu}>{t.navServices}</a>
+            <a href={sectionHref("gallery")} onClick={closeMenu}>{t.navGallery}</a>
+            <div className={`nav-dropdown${whatWeDoOpen ? " is-open" : ""}`}>
+              <button
+                className="nav-dropdown-trigger"
+                type="button"
+                aria-expanded={whatWeDoOpen}
+                aria-haspopup="true"
+                onClick={() => setWhatWeDoOpen((open) => !open)}
+              >
+                {t.navWhatWeDo}<ChevronDown size={14} aria-hidden="true" />
+              </button>
+              <div className="nav-dropdown-menu">
+                <a href="/founder" onClick={closeMenu}>{t.navFounder}</a>
+              </div>
+            </div>
             <a href={sectionHref("events")} onClick={closeMenu}>{t.navEvents}</a>
             <a className="button button-small button-red nav-donate" href={sectionHref("donate")} onClick={closeMenu}>{t.navDonate}</a>
             <a className="button button-small button-red" href={sectionHref("membership")} onClick={closeMenu}>
@@ -789,48 +528,39 @@ export default function App() {
         </div>
       </header>
 
-      <main className={isAboutRoute ? "is-about-route" : undefined}>
-        {isAboutRoute ? (
-          <section className="section about-section" id="about">
+      <main className={isAboutRoute || isFounderRoute ? "is-about-route" : undefined}>
+        {isFounderRoute ? (
+          <section className="section about-section founder-section" id="founder">
             <div className="container about-full">
               <a className="button button-light about-back-button" href="/">
-                <ArrowLeft size={16} aria-hidden="true" />
-                {t.backToHome}
+                <ArrowLeft size={16} aria-hidden="true" />{t.backToHome}
               </a>
-              <article className="about-content about-card-layout">
-                <aside className="about-feature-card">
-                  <div className="about-feature-kicker"><HeartHandshake size={16} /> {t.aboutLabel}</div>
-                  <h2 className="about-feature-org">HEMOPHILIA SOCIETY DINDIGUL (HSD)</h2>
-                  <h1>{language === "ta" ? <>வாழ்வை மேம்படுத்துவோம்,<br />நம்பிக்கையை வளர்ப்போம்.</> : <>Empowering Lives,<br />Promoting Hope.</>}</h1>
-                  <p>{language === "ta" ? "இரத்தப்போக்கு குறைபாடுகளால் பாதிக்கப்பட்டவர்கள் சிகிச்சை, ஆதரவு மற்றும் சிறந்த எதிர்காலத்தைப் பெற ஹீமோபிலியா சொசைட்டி திண்டுக்கல் துணைநிற்கிறது." : "Hemophilia Society Dindigul works to ensure people affected by bleeding disorders can access care, support and a brighter future."}</p>
-                  <div className="about-feature-footer"><span>{language === "ta" ? "அக்கறை. ஆதரவு. முன்னேற்றம்." : "Care. Support. Empowerment."}</span><span>{language === "ta" ? "ஒவ்வொரு உயிரும் முக்கியம்." : "Every life matters."}</span></div>
-                </aside>
-                <div className="about-card-grid">
-                  {aboutSectionContent.map((englishSection, index) => {
-                    const section = language === "ta" ? aboutSectionContentTa[index] : englishSection;
-                    const Icon = [UsersRound, HeartPulse, ShieldCheck, CheckCircle2, HandHeart, BookOpen, CalendarDays, UsersRound, HeartHandshake, ArrowRight][index % 10];
-                    const preview = section?.lines[0] || "Learn more about our work and community.";
-                    if (!section) return null;
-                    return (
-                      <section className="about-info-card" key={section.title}>
-                        <span className="about-info-icon"><Icon size={19} strokeWidth={1.8} /></span>
-                        <h2>{section.title}</h2>
-                        <p className="about-card-preview">{preview}</p>
-                        <details className="about-card-details">
-                          <summary><span>{language === "ta" ? "மேலும் வாசிக்க" : "READ MORE"}</span><ArrowRight size={16} aria-hidden="true" /></summary>
-                          <div className="about-card-detail-copy">
-                            {section.lines.map((line, lineIndex) =>
-                              /^\d+\.\s/.test(line) ? <h3 key={lineIndex}>{line}</h3> :
-                                (line.startsWith("\u2022") || line.startsWith("\u00e2\u20ac\u00a2")) ? <p className="about-card-bullet" key={lineIndex}>{line}</p> :
-                                  <p key={lineIndex}>{line}</p>,
-                            )}
-                          </div>
-                        </details>
-                      </section>
-                    );
-                  })}
+              <article className="founder-profile-card">
+                <div className="eyebrow"><span />{t.navWhatWeDo}</div>
+                <h1>{t.navFounder}</h1>
+                <p>{language === "ta"
+                  ? "நிறுவனரின் அறிமுகம், பயணம், நோக்கம் மற்றும் பங்களிப்பு பற்றிய விவரங்களை இங்கே பின்னர் சேர்க்கலாம்."
+                  : "The founder’s profile, journey, vision, and contribution can be added here when the details are ready."}</p>
+                <div className="founder-profile-fields" aria-label={t.navFounder}>
+                  <section><h2>{language === "ta" ? "அறிமுகம்" : "Profile"}</h2><p>{language === "ta" ? "விவரங்கள் விரைவில் சேர்க்கப்படும்." : "Profile details can be added here."}</p></section>
+                  <section><h2>{language === "ta" ? "பயணம் மற்றும் பங்களிப்பு" : "Journey & contribution"}</h2><p>{language === "ta" ? "விவரங்கள் விரைவில் சேர்க்கப்படும்." : "Journey and contribution details can be added here."}</p></section>
+                  <section><h2>{language === "ta" ? "நோக்கம்" : "Vision"}</h2><p>{language === "ta" ? "விவரங்கள் விரைவில் சேர்க்கப்படும்." : "The founder’s vision can be added here."}</p></section>
                 </div>
               </article>
+            </div>
+          </section>
+        ) : isAboutRoute ? (
+          <section className="section about-section">
+            <div className="container about-full about-summary-page">
+              <a className="button button-light about-back-button" href="/"><ArrowLeft size={16} aria-hidden="true" />{t.backToHome}</a>
+              <div className="eyebrow"><span />{t.aboutLabel}</div>
+              <h1>{t.aboutTitle}</h1>
+              <p>{t.aboutBody}</p>
+              <div className="about-values-grid">
+                <article><h2>{t.mission}</h2><p>{t.missionBody}</p></article>
+                <article><h2>{t.vision}</h2><p>{t.visionBody}</p></article>
+              </div>
+              <a className="button button-red" href="/#about-home">{language === "ta" ? "முகப்பில் மேலும் அறிய" : "Explore our work on the home page"}<ArrowRight size={17} /></a>
             </div>
           </section>
         ) : (
@@ -861,6 +591,10 @@ export default function App() {
                   {t.support}<ArrowUpRight size={16} aria-hidden="true" />
                 </a>
               </div>
+              <div className="home-hero-badges">
+                <span><CalendarDays size={15} aria-hidden="true" />{language === "ta" ? "2019-ல் தொடங்கப்பட்டது" : "Established 2019"}</span>
+                <span><UsersRound size={15} aria-hidden="true" />{language === "ta" ? "70+ உறுப்பினர்கள்" : "70+ Members"}</span>
+              </div>
               <div className="hero-note">
                 <ShieldCheck size={18} aria-hidden="true" />
                 <span>{t.trustTitle}</span>
@@ -890,7 +624,7 @@ export default function App() {
               )}
             </div>
           </div>
-          <a className="hero-scroll" href="/about"><ArrowDown size={16} /> Scroll to explore</a>
+          <a className="hero-scroll" href="#about-home"><ArrowDown size={16} /> Scroll to explore</a>
         </section>
 
         <section className="intro-strip">
@@ -900,68 +634,11 @@ export default function App() {
               <h2>{t.trustTitle}</h2>
               <p>{t.trustBody}</p>
             </div>
-            <a className="round-link" href="/about" aria-label={t.navAbout}><ArrowRight size={20} /></a>
+            <a className="round-link" href="#about-home" aria-label={t.navAbout}><ArrowRight size={20} /></a>
           </div>
         </section>
 
-        <section className="section about-home-section" id="about-home">
-          <div className="container about-home-grid">
-            <div className="about-home-art">
-              {aboutPhotoUrl ? (
-                <img className="about-home-photo" src={aboutPhotoUrl} alt={aboutPhotoAlt} loading="lazy" />
-              ) : (
-                <>
-                  <span className="about-orbit about-orbit-one" />
-                  <span className="about-orbit about-orbit-two" />
-                  <span className="about-home-emblem"><HeartHandshake size={58} strokeWidth={1.4} /></span>
-                </>
-              )}
-              <span className="about-home-caption">{language === "ta" ? "ஒன்றாக வலிமை" : "Stronger, together"}</span>
-            </div>
-            <div className="about-home-copy">
-              <div className="eyebrow"><span />{t.aboutLabel}</div>
-              <h2>{t.aboutTitle}</h2>
-              <p>{t.aboutBody}</p>
-              <div className="about-values-grid">
-                <article><h3>{t.mission}</h3><p>{t.missionBody}</p></article>
-                <article><h3>{t.vision}</h3><p>{t.visionBody}</p></article>
-              </div>
-              <a className="text-link" href="/about">{t.navAbout}<ArrowRight size={16} aria-hidden="true" /></a>
-            </div>
-          </div>
-        </section>
-
-        <section className="section services-section" id="services">
-          <div className="container">
-            <div className="section-top">
-              <div>
-                <div className="eyebrow"><span />{t.servicesLabel}</div>
-                <h2>{t.servicesTitle}</h2>
-              </div>
-              <p className="section-intro">{t.servicesIntro}</p>
-            </div>
-            <div className="services-grid">
-              {services.map((service, index) => {
-                const Icon = serviceIcons[service.icon] || HeartPulse;
-                const title = localize(service, language);
-                const description = language === "ta" ? service.descriptionTa : service.descriptionEn;
-                return (
-                  <article className="service-card" key={service.id || service.slug}>
-                    <div className="service-card-top">
-                      <span className="service-icon"><Icon size={23} strokeWidth={1.8} /></span>
-                      <span className="service-index">0{index + 1}</span>
-                    </div>
-                    <h3>{title}</h3>
-                    <p>{description}</p>
-                    <a href="#contact" className="service-link" aria-label={`${title} — ${t.contactLabel}`}>
-                      <ChevronRight size={19} />
-                    </a>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        <AboutUsPage language={language} photoUrl={aboutPhotoUrl} photoAlt={aboutPhotoAlt} organizationName={organizationName} showHero={false} />
 
         {bootstrap?.impact && (
           <section className="impact-section" aria-labelledby="impact-title">
@@ -1167,7 +844,9 @@ export default function App() {
             <nav aria-label={t.footerQuickLinks}>
               <a href={sectionHref("home")}>{t.navHome}</a>
               <a href="/about">{t.navAbout}</a>
-              <a href={sectionHref("services")}>{t.navServices}</a>
+              <a href={sectionHref("gallery")}>{t.navGallery}</a>
+              <a href={sectionHref("services")}>{t.navWhatWeDo}</a>
+              <a href="/founder">{t.navFounder}</a>
               <a href={sectionHref("events")}>{t.navEvents}</a>
               <a href={sectionHref("donate")}>{t.navDonate}</a>
               <a href={sectionHref("membership")}>{t.join}</a>
@@ -1198,6 +877,260 @@ export default function App() {
         </div>
       </footer>
     </>
+  );
+}
+
+function AboutReveal({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const revealRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const node = revealRef.current;
+    if (!node || !("IntersectionObserver" in window)) {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setVisible(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.12 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return <div ref={revealRef} className={`about-reveal${visible ? " is-visible" : ""} ${className}`}>{children}</div>;
+}
+
+function AboutUsPage({ language, photoUrl, photoAlt, organizationName, showHero = true }: {
+  language: Language;
+  photoUrl: string;
+  photoAlt: string;
+  organizationName: string;
+  showHero?: boolean;
+}) {
+  const ta = language === "ta";
+  const copy = ta ? {
+    eyebrow: "எங்கள் சமூகத்தைப் பற்றி",
+    title: "வாழ்வை மேம்படுத்துவோம். நம்பிக்கையை வளர்ப்போம். சிறந்த எதிர்காலத்தை உருவாக்குவோம்.",
+    summary: "அக்கறை, விழிப்புணர்வு மற்றும் சமூக வலிமை மூலம் ஹீமோபிலியாவுடன் வாழும் மக்களுக்கு ஆதரவளிக்கிறோம்.",
+    established: "தொடங்கிய ஆண்டு",
+    members: "உறுப்பினர்கள்",
+    storyTitle: "அக்கறையும் நம்பிக்கையும் கொண்ட சமூகம்",
+    story: [
+      "ஹீமோபிலியா சொசைட்டி திண்டுக்கல் (HSD) என்பது ஹீமோபிலியா மற்றும் பிற இரத்தப்போக்கு குறைபாடுகளுடன் வாழும் மக்களின் வாழ்க்கைத் தரத்தை மேம்படுத்த அர்ப்பணிக்கப்பட்ட பதிவு செய்யப்பட்ட இலாப நோக்கமற்ற அமைப்பாகும்.",
+      "திண்டுக்கல் மாவட்டத்தில் ஹீமோபிலியா உள்ளவர்கள் சரியான நேரத்தில் உரிய மருத்துவ சிகிச்சை பெறுவதில் பல சவால்களை எதிர்கொண்டனர். பலர் சிகிச்சைக்காக அண்டை மாவட்டங்களுக்கு நீண்ட தூரம் பயணித்து, வலி, உடல் சிரமம் மற்றும் பொருளாதாரச் சுமைகளைச் சந்தித்தனர்.",
+      "இந்தச் சவால்களை உணர்ந்து, திரு. A. Kaviyarasan, B.Sc. தலைமையில் 2019-ஆம் ஆண்டு ஹீமோபிலியா ஆதரவுக் குழு நிறுவப்பட்டது.",
+      "தொடர்ந்த கூட்டு முயற்சியால், 2023-ஆம் ஆண்டு தமிழ்நாடு அரசின் கீழ் குழு அதிகாரப்பூர்வமாகப் பதிவு செய்யப்பட்டு ஹீமோபிலியா சொசைட்டி திண்டுக்கல் (HSD) ஆனது.",
+      "இன்று, சரியான நேர மருத்துவ உதவி, விழிப்புணர்வு, கல்வி மற்றும் ஹீமோபிலியா உள்ளவர்களின் முன்னேற்றத்திற்காகச் சங்கம் தொடர்ந்து செயல்படுகிறது.",
+    ],
+    stats: ["தொடங்கிய ஆண்டு", "அதிகாரப்பூர்வப் பதிவு", "பதிவு செய்த உறுப்பினர்கள்", "சமூக நல முயற்சிகள்"],
+    mission: "எங்கள் நோக்கம்",
+    vision: "எங்கள் தொலைநோக்கு",
+    missionText: "ஹீமோபிலியா உள்ள ஒவ்வொருவருக்கும் சரியான நேரத்தில் மருத்துவ சிகிச்சை, உரிய வழிகாட்டுதல் மற்றும் தேவையான ஆதரவு கிடைப்பதை உறுதி செய்தல்.",
+    missionText2: "விழிப்புணர்வை வளர்த்தல், கல்வி வாய்ப்புகளுக்கு ஆதரவு அளித்தல், அவசர மருத்துவ உதவியை ஒருங்கிணைத்தல் மற்றும் ஒவ்வொருவரும் தங்கள் இலக்குகளை அடையக்கூடிய உள்ளடக்கிய சூழலை உருவாக்குதல்.",
+    visionText: "ஹீமோபிலியா என்பது கல்வி, வேலைவாய்ப்பு, மருத்துவம் அல்லது தனிநபர் வளர்ச்சிக்குத் தடையாக இல்லாத சமூகத்தை உருவாக்குதல்.",
+    visionText2: "ஹீமோபிலியா உள்ள அனைவருக்கும் சம வாய்ப்பு, தரமான மருத்துவம், சமூக அங்கீகாரம் கிடைத்து, சுதந்திரமாகவும் கண்ணியமாகவும் வாழும் நம்பிக்கை உருவாகும் எதிர்காலத்தை நோக்கமாகக் கொண்டுள்ளோம்.",
+    objectives: "எங்கள் இலக்குகள்",
+    objectivesList: [
+      "ஹீமோபிலியா மற்றும் பிற இரத்தப்போக்கு குறைபாடுகள் குறித்த விழிப்புணர்வை ஏற்படுத்துதல்.",
+      "உரிய மருத்துவ சிகிச்சையைச் சரியான நேரத்தில் பெற உதவுதல்.",
+      "வழிகாட்டுதல் மற்றும் விழிப்புணர்வு நிகழ்ச்சிகள் மூலம் நோயாளிகளுக்கும் குடும்பங்களுக்கும் ஆதரவளித்தல்.",
+      "கல்வியை ஊக்குவித்து, தகுதியான மாணவர்களுக்கு உதவித்தொகை வழங்குதல்.",
+      "அவசர மருத்துவ மற்றும் நிதி உதவியை இயன்றவரை ஒருங்கிணைத்தல்.",
+      "மேம்பட்ட மருத்துவ வசதிகள் மற்றும் உறைதல் காரணி மருந்துகள் தடையின்றிக் கிடைக்க வலியுறுத்துதல்.",
+      "சமூக உள்ளடக்கம், சம வாய்ப்பு மற்றும் தன்னம்பிக்கையை ஊக்குவித்தல்.",
+    ],
+    services: "எங்கள் சேவைகள்",
+    serviceItems: [
+      ["மருத்துவ வழிகாட்டுதல் மற்றும் ஆதரவு", "உரிய மருத்துவ வசதிகளை அணுகவும், சிகிச்சை வழிகாட்டுதலைப் பெறவும், அவசர நேரங்களில் உதவியைப் பெறவும் ஒருங்கிணைக்கிறோம்."],
+      ["மாதாந்திர விழிப்புணர்வுக் கூட்டங்கள்", "ஹீமோபிலியா, சிகிச்சை முறைகள், தடுப்பு பராமரிப்பு மற்றும் மருத்துவ முன்னேற்றங்கள் குறித்து உறுப்பினர்களுக்கு விளக்குகிறோம்."],
+      ["கல்வி உதவி மற்றும் உதவித்தொகை", "ஹீமோபிலியா உள்ள மாணவர்கள் தடையின்றிப் படிப்பைத் தொடர கல்வி உதவியும் ஊக்கமும் வழங்குகிறோம்."],
+      ["அவசர மருத்துவ உதவி", "அவசர மருத்துவத் தேவைகள் மற்றும் எதிர்பாராத சிகிச்சைச் செலவுகளின்போது ஆதரவை ஒருங்கிணைக்கிறோம்."],
+      ["குடும்ப மற்றும் சமூக ஆதரவு", "வழிகாட்டுதல், விழிப்புணர்வு மற்றும் சமூகப் பங்கேற்பு மூலம் குடும்பங்களுக்கிடையிலான ஆதரவு வலையமைப்பை வலுப்படுத்துகிறோம்."],
+    ],
+    journey: "எங்கள் பயணம்",
+    milestones: [
+      ["2019", "தொடக்கம்", "திண்டுக்கல் மாவட்டத்தில் ஹீமோபிலியா உள்ளவர்கள் எதிர்கொண்ட சிகிச்சைச் சவால்களுக்குத் தீர்வு காண ஆதரவுக் குழு தொடங்கப்பட்டது."],
+      ["2023", "அதிகாரப்பூர்வப் பதிவு", "தமிழ்நாடு அரசின் கீழ் ஹீமோபிலியா சொசைட்டி திண்டுக்கல் என்ற பெயரில் அமைப்பு பதிவு செய்யப்பட்டது."],
+      ["தொடர்ந்து", "சமூகப் பணி", "உறுப்பினர்களுக்காக விழிப்புணர்வு நிகழ்ச்சிகள், கல்வி உதவி, மருத்துவ வழிகாட்டுதல் மற்றும் நலத்திட்டங்கள் நடைபெறுகின்றன."],
+      ["இன்று", "வலுவான ஆதரவு வலையமைப்பு", "70 உறுப்பினர்களுடன் மருத்துவ அணுகல், விழிப்புணர்வு மற்றும் சிறந்த வாய்ப்புகளை மேம்படுத்த சங்கம் தொடர்ந்து செயல்படுகிறது."],
+    ],
+    committee: "எங்கள் நிர்வாகக் குழு",
+    committeeText: "ஹீமோபிலியா உள்ளவர்களின் நலன் மற்றும் முன்னேற்றத்திற்காக அர்ப்பணிப்புடன் செயல்படும் குழு, சங்கத்தின் முயற்சிகளுக்கு வழிகாட்டுகிறது.",
+    membersList: ["A. Kaviyarasan", "G. Parameswari", "M. Pravin Selva Prabhu", "P. Ayyanar", "M. James John Paul", "T. Praveen", "R. Karthikeyan", "T. Kasiviswanathan"],
+    hematologist: "இரத்தவியல் நிபுணர்",
+    join: "எங்களுடன் இணையுங்கள்",
+    joinParagraphs: [
+      "ஹீமோபிலியா ஒருவரின் எதிர்காலத்தையோ கனவுகளையோ தீர்மானிக்கக் கூடாது என்று நம்புகிறோம்.",
+      "சரியான நேர சிகிச்சை, வழிகாட்டுதல், கல்வி வாய்ப்புகள் மற்றும் சமூக ஆதரவுடன் ஹீமோபிலியா உள்ளவர்கள் நிறைவான, தன்னம்பிக்கையான, சுதந்திரமான வாழ்க்கையை வாழ முடியும்.",
+      "இந்த இலக்கை கூட்டு முயற்சி, அக்கறை மற்றும் அர்ப்பணிப்பான சமூகப் பணியின் மூலம் நனவாக்க ஹீமோபிலியா சொசைட்டி திண்டுக்கல் தொடர்ந்து செயல்படுகிறது.",
+      "தனிநபர்கள், மருத்துவப் பணியாளர்கள், நிறுவனங்கள், நன்கொடையாளர்கள் மற்றும் நலன் விரும்பிகள் இந்தப் பணியில் எங்களுடன் இணைய அன்புடன் அழைக்கிறோம்.",
+    ],
+    closing: "ஒன்றிணைந்து மாற்றத்தை உருவாக்கி, சிறந்த எதிர்காலத்தைக் கட்டியெழுப்புவோம்.",
+    contact: "எங்களைத் தொடர்பு கொள்ளுங்கள்",
+    photoLabel: "அக்கறை. ஆதரவு. முன்னேற்றம்.",
+  } : {
+    eyebrow: "ABOUT OUR SOCIETY",
+    title: "Empowering Lives. Promoting Hope. Building a Better Future.",
+    summary: "Supporting people living with Hemophilia through care, awareness and community empowerment.",
+    established: "ESTABLISHED 2019",
+    members: "70+ MEMBERS",
+    storyTitle: "A Community Built on Care and Hope",
+    story: [
+      "Hemophilia Society Dindigul (HSD) is a registered non-profit organization committed to improving the quality of life of people living with Hemophilia and other bleeding disorders.",
+      "For many years, individuals affected by Hemophilia in Dindigul district faced significant challenges in accessing timely and appropriate medical treatment. Many were forced to travel hundreds of kilometres to neighbouring districts for treatment, often experiencing severe pain, physical difficulties and financial hardships.",
+      "Recognizing these challenges, a Hemophilia Support Group was established in 2019 under the leadership of Mr. A. Kaviyarasan, B.Sc.",
+      "With continued dedication and collective efforts, the group was officially registered under the Government of Tamil Nadu in 2023 and evolved into Hemophilia Society Dindigul (HSD).",
+      "Today, the Society continues to work towards ensuring timely medical assistance, creating awareness, promoting education and empowering individuals affected by Hemophilia.",
+    ],
+    stats: ["YEAR OF ESTABLISHMENT", "YEAR OF OFFICIAL REGISTRATION", "REGISTERED MEMBERS", "COMMUNITY WELFARE INITIATIVES"],
+    mission: "Our Mission",
+    vision: "Our Vision",
+    missionText: "To ensure that every individual affected by Hemophilia has access to timely medical care, proper guidance and necessary support.",
+    missionText2: "We strive to promote awareness, support educational opportunities, facilitate emergency medical assistance and create an inclusive environment where individuals can pursue their goals without being limited by their condition.",
+    visionText: "To build a society where Hemophilia is never a barrier to education, employment, healthcare or personal development.",
+    visionText2: "We envision a future where every person affected by Hemophilia enjoys equal opportunities, access to quality healthcare, social acceptance and the confidence to live an independent and dignified life.",
+    objectives: "Our Objectives",
+    objectivesList: [
+      "To promote awareness about Hemophilia and other bleeding disorders.",
+      "To facilitate timely access to appropriate medical treatment.",
+      "To support patients and their families through guidance and awareness programmes.",
+      "To encourage education and provide scholarship assistance to deserving students.",
+      "To coordinate emergency medical and financial assistance whenever possible.",
+      "To advocate for better healthcare facilities and uninterrupted availability of essential clotting factor medicines.",
+      "To promote social inclusion, equal opportunities and self-confidence among affected individuals.",
+    ],
+    services: "Our Services",
+    serviceItems: [
+      ["Medical Guidance & Support", "Facilitating access to appropriate medical facilities, treatment guidance and support during medical emergencies."],
+      ["Monthly Awareness Meetings", "Conducting regular meetings to educate members about Hemophilia, treatment options, preventive care and healthcare developments."],
+      ["Educational Support & Scholarships", "Encouraging students affected by Hemophilia through scholarships and educational assistance to help them continue their studies without interruption."],
+      ["Emergency Medical Assistance", "Coordinating support for urgent medical needs and unexpected healthcare expenses to help patients and their families during difficult times."],
+      ["Family & Community Support", "Strengthening the support network among patients and families through counselling guidance, awareness and community participation."],
+    ],
+    journey: "Our Journey",
+    milestones: [
+      ["2019", "THE BEGINNING", "A Hemophilia Support Group was established under the leadership of Mr. A. Kaviyarasan, B.Sc., to address healthcare challenges faced by people with Hemophilia in Dindigul district."],
+      ["2023", "OFFICIAL REGISTRATION", "The organization was officially registered under the Government of Tamil Nadu as Hemophilia Society Dindigul."],
+      ["CONTINUOUS", "COMMUNITY SERVICE", "Regular awareness programmes, educational assistance, medical guidance and various welfare initiatives have been carried out for the benefit of members."],
+      ["TODAY", "A STRONGER SUPPORT NETWORK", "With 70 members, the Society continues its mission of improving healthcare access, promoting awareness and creating better opportunities."],
+    ],
+    committee: "Meet Our Committee",
+    committeeText: "The Society's activities and initiatives are guided by a dedicated team committed to the welfare and empowerment of people affected by Hemophilia.",
+    membersList: ["A. Kaviyarasan", "G. Parameswari", "M. Pravin Selva Prabhu", "P. Ayyanar", "M. James John Paul", "T. Praveen", "R. Karthikeyan", "T. Kasiviswanathan"],
+    hematologist: "Hematologist",
+    join: "Join Hands With Us",
+    joinParagraphs: [
+      "We believe that Hemophilia should never define a person's future or limit their dreams.",
+      "With timely treatment, proper guidance, educational opportunities and community support, individuals affected by Hemophilia can lead fulfilling, confident and independent lives.",
+      "Hemophilia Society Dindigul remains committed to making this vision a reality through collective efforts, compassion and dedicated community service.",
+      "We invite individuals, healthcare professionals, institutions, philanthropists, corporate organizations and well-wishers to join hands with us in this mission.",
+    ],
+    closing: "Together, we can make a difference. Together, we can build a better future.",
+    contact: "Contact Our Society",
+    photoLabel: "Care. Support. Empowerment.",
+  };
+  const serviceIcons = [HeartPulse, UsersRound, GraduationCap, ShieldCheck, HandHeart];
+  const objectiveIcons = [HeartPulse, ShieldCheck, HeartHandshake, GraduationCap, HandHeart, CheckCircle2, UsersRound];
+  const members = ["AK", "GP", "MP", "PA", "MJ", "TP", "RK", "TK"];
+
+  return (
+    <div className="about-page" id={showHero ? undefined : "about-home"}>
+      {showHero && <section className="about-hero">
+        {photoUrl && <img className="about-hero-image" src={photoUrl} alt={photoAlt || (ta ? "சங்கத்தின் சமூகப் புகைப்படம்" : "Hemophilia Society Dindigul community")} fetchPriority="high" />}
+        <div className="about-hero-shade" />
+        <div className="container about-hero-inner">
+          <a className="about-back-link" href="/"><ArrowLeft size={16} aria-hidden="true" />{ta ? "முகப்புக்குத் திரும்பு" : "Back to home"}</a>
+          <div className="about-hero-copy">
+            <span className="about-hero-eyebrow">{copy.eyebrow}</span>
+            <h1>{copy.title}</h1>
+            <p>{copy.summary}</p>
+            <div className="about-hero-badges"><span><CalendarDays size={16} />{copy.established}</span><span><UsersRound size={16} />{copy.members}</span></div>
+          </div>
+          <span className="about-hero-org">{organizationName}</span>
+        </div>
+      </section>}
+
+      <AboutReveal>
+        <section className="about-story section">
+          <div className="container about-story-grid">
+            <div className="about-story-image-wrap">
+              {photoUrl ? <img src={photoUrl} alt={photoAlt || (ta ? "ஹீமோபிலியா சொசைட்டி திண்டுக்கல் சமூகப் பணி" : "Hemophilia Society Dindigul community activities")} loading="lazy" /> : <img src="/hsd-logo-source.jpg" alt="Hemophilia Society Dindigul logo" loading="lazy" />}
+              <span><HeartHandshake size={17} />{copy.photoLabel}</span>
+            </div>
+            <div className="about-story-copy">
+              <div className="eyebrow"><span />{ta ? "எங்கள் கதை" : "OUR STORY"}</div>
+              <h2>{copy.storyTitle}</h2>
+              {copy.story.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+            </div>
+          </div>
+        </section>
+      </AboutReveal>
+
+      <AboutReveal>
+        <section className="about-stats-section section">
+          <div className="container">
+            <div className="about-section-heading"><div className="eyebrow"><span />{ta ? "எங்கள் பயணம்" : "OUR JOURNEY"}</div><h2>{ta ? "நம்பிக்கையுடன் கட்டிய பயணம்" : "A journey built on hope"}</h2></div>
+            <div className="about-stats-grid">
+              {["2019", "2023", "70+", ta ? "தொடர்ந்து" : "Ongoing"].map((value, index) => <article className="about-stat-card" key={index}><strong>{value}</strong><span>{copy.stats[index]}</span></article>)}
+            </div>
+          </div>
+        </section>
+      </AboutReveal>
+
+      <AboutReveal>
+        <section className="about-pillars-section section">
+          <div className="container about-pillars-grid">
+            <article className="about-pillar-card"><span className="about-pillar-icon"><HeartPulse size={23} /></span><h2>{copy.mission}</h2><p>{copy.missionText}</p><p>{copy.missionText2}</p></article>
+            <article className="about-pillar-card"><span className="about-pillar-icon"><ShieldCheck size={23} /></span><h2>{copy.vision}</h2><p>{copy.visionText}</p><p>{copy.visionText2}</p></article>
+          </div>
+        </section>
+      </AboutReveal>
+
+      <AboutReveal>
+        <section className="about-objectives-section section">
+          <div className="container">
+            <div className="about-section-heading"><div className="eyebrow"><span />{ta ? "எங்கள் உறுதிமொழி" : "WHAT GUIDES US"}</div><h2>{copy.objectives}</h2></div>
+            <div className="about-objectives-grid">{copy.objectivesList.map((objective, index) => { const Icon = objectiveIcons[index]; return <article className="about-objective-card" key={objective}><span><Icon size={19} /></span><p>{objective}</p></article>; })}</div>
+          </div>
+        </section>
+      </AboutReveal>
+
+      <AboutReveal>
+        <section className="about-services-section section" id="services">
+          <div className="container">
+            <div className="about-section-heading"><div className="eyebrow"><span />{ta ? "நாங்கள் ஒன்றிணைந்து" : "HERE FOR ONE ANOTHER"}</div><h2>{copy.services}</h2></div>
+            <div className="about-services-grid">{copy.serviceItems.map(([title, description], index) => { const Icon = serviceIcons[index]; return <article className="about-service-card" key={title}><div className="about-service-top"><span><Icon size={21} /></span><small>0{index + 1}</small></div><h3>{title}</h3><p>{description}</p></article>; })}</div>
+          </div>
+        </section>
+      </AboutReveal>
+
+      <AboutReveal>
+        <section className="about-timeline-section section">
+          <div className="container">
+            <div className="about-section-heading"><div className="eyebrow"><span />{ta ? "நேற்றிலிருந்து இன்று வரை" : "MILESTONES"}</div><h2>{copy.journey}</h2></div>
+            <div className="about-timeline">{copy.milestones.map(([year, title, description]) => <article className="about-timeline-item" key={year}><span className="about-timeline-dot" /><div className="about-timeline-card"><strong>{year}</strong><h3>{title}</h3><p>{description}</p></div></article>)}</div>
+          </div>
+        </section>
+      </AboutReveal>
+
+      <AboutReveal>
+        <section className="about-committee-section section">
+          <div className="container">
+            <div className="about-section-heading"><div className="eyebrow"><span />{ta ? "எங்கள் குழு" : "OUR PEOPLE"}</div><h2>{copy.committee}</h2><p>{copy.committeeText}</p></div>
+            <div className="about-committee-grid">{copy.membersList.map((name, index) => { const prefixes = ["Mr.", "Mrs.", "Mr.", "Mr.", "Mr.", "Mr.", "Mr.", "Dr."]; return <article className="about-member-card" key={name}><span className="about-member-avatar" aria-hidden="true">{members[index]}</span><h3>{`${prefixes[index]} ${name}`}</h3>{index === 7 && <p>{copy.hematologist}</p>}</article>; })}</div>
+          </div>
+        </section>
+      </AboutReveal>
+
+      <AboutReveal>
+        <section className="about-join-section">
+          <div className="container about-join-inner"><div className="eyebrow"><span />{ta ? "உங்கள் ஆதரவு முக்கியம்" : "BE PART OF THE CHANGE"}</div><h2>{copy.join}</h2><div className="about-join-copy">{copy.joinParagraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div><strong>{copy.closing}</strong><a className="button button-red" href="/#contact">{copy.contact}<ArrowRight size={17} aria-hidden="true" /></a></div>
+        </section>
+      </AboutReveal>
+    </div>
   );
 }
 
