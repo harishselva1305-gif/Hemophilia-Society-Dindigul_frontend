@@ -52,6 +52,7 @@ const copy = {
     navWhatWeDo: "What We Do",
     navFounder: "About the Founder",
     navEvents: "Events & news",
+    navImpact: "Moments of Impact",
     navContact: "Contact",
     navDonate: "Donate now",
     join: "Become a member",
@@ -103,7 +104,7 @@ const copy = {
     noEvents: "Event details will be shared here once confirmed.",
     noAnnouncements: "Community news will appear here soon.",
     galleryLabel: "Moments together",
-    galleryTitle: "Our community in action",
+    galleryTitle: "Moments of Impact",
     noGallery: "Photos from our programmes will be added here.",
     membershipLabel: "Join the circle",
     membershipTitle: "There is a place for you here.",
@@ -158,6 +159,7 @@ const copy = {
     navWhatWeDo: "எங்கள் செயல்பாடுகள்",
     navFounder: "நிறுவனர் பற்றி",
     navEvents: "செய்திகள் மற்றும் நிகழ்வுகள்",
+    navImpact: "தாக்கத்தை உருவாக்கிய தருணங்கள்",
     navContact: "தொடர்பு",
     navDonate: "நன்கொடை அளிக்கவும்",
     join: "உறுப்பினராகுங்கள்",
@@ -209,7 +211,7 @@ const copy = {
     noEvents: "உறுதிசெய்யப்பட்ட நிகழ்வு விவரங்கள் இங்கே பகிரப்படும்.",
     noAnnouncements: "சமூகச் செய்திகள் விரைவில் இங்கே இடம்பெறும்.",
     galleryLabel: "ஒன்றாகக் கழித்த தருணங்கள்",
-    galleryTitle: "செயல்பாட்டில் எங்கள் சமூகம்",
+    galleryTitle: "தாக்கத்தை உருவாக்கிய தருணங்கள்",
     noGallery: "நிகழ்ச்சிகளின் புகைப்படங்கள் இங்கே சேர்க்கப்படும்.",
     membershipLabel: "எங்களுடன் இணையுங்கள்",
     membershipTitle: "உங்களுக்கும் இங்கே இடமுண்டு.",
@@ -302,6 +304,7 @@ export default function App() {
   });
   const [menuOpen, setMenuOpen] = useState(false);
   const [whatWeDoOpen, setWhatWeDoOpen] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const [bootstrap, setBootstrap] = useState<PublicBootstrap | null>(null);
   const [galleryPreview, setGalleryPreview] = useState<GalleryImage | null>(null);
   const galleryCloseRef = useRef<HTMLButtonElement>(null);
@@ -311,6 +314,7 @@ export default function App() {
   const t = copy[language];
   const isAboutRoute = window.location.pathname === "/about";
   const isFounderRoute = window.location.pathname === "/founder";
+  const isNonHomeRoute = isAboutRoute || isFounderRoute;
 
   useEffect(() => {
     if (!showIntro) return;
@@ -400,29 +404,12 @@ export default function App() {
     language === "ta"
       ? settings?.orgNameTa || "ஹீமோபிலியா சங்கம் திண்டுக்கல்"
       : settings?.orgNameEn || "Hemophilia Society Dindigul";
-  const childPhotoTerms = /child|children|kid|pediatric|குழந்தை|சிறுவர்/i;
-  const heroGalleryImage = bootstrap?.gallery.find((image) =>
-    childPhotoTerms.test([
-      image.titleEn,
-      image.titleTa,
-      image.descriptionEn || "",
-      image.descriptionTa || "",
-      image.category.nameEn,
-      image.category.nameTa,
-    ].join(" ")),
-  ) || bootstrap?.gallery[0];
   const heroPhotoUrl: string | null = null;
   const heroPhotoAlt = "";
-  const aboutGalleryImage = bootstrap?.gallery.find((image) => image.id !== heroGalleryImage?.id)
-    || heroGalleryImage;
   const aboutPhotoUrl = "";
-  const eventMemoryPhotos = [heroGalleryImage, aboutGalleryImage]
-    .filter((image, index, images): image is GalleryImage => Boolean(image) && images.findIndex((item) => item?.id === image?.id) === index);
-  const aboutPhotoAlt = aboutGalleryImage
-    ? localize(aboutGalleryImage, language)
-    : heroPhotoAlt || (language === "ta"
-      ? "ஹீமோபிலியா சங்கம் திண்டுக்கல் குழந்தை மற்றும் குடும்ப ஆதரவை குறிக்கும் சின்னம்"
-      : "Hemophilia Society Dindigul logo representing a child and family support");
+  const aboutPhotoAlt = language === "ta"
+    ? "ஹீமோபிலியா சங்கம் திண்டுக்கல் குழந்தை மற்றும் குடும்ப ஆதரவை குறிக்கும் சின்னம்"
+    : "Hemophilia Society Dindigul logo representing a child and family support";
   const heroTitle =
     (language === "ta" ? homeExtra?.heroTitleTa : homeExtra?.heroTitleEn) || t.heroTitle;
   const heroBody = (language === "ta" ? homeExtra?.heroTextTa : homeExtra?.heroTextEn) || t.heroBody;
@@ -430,8 +417,9 @@ export default function App() {
   const closeMenu = () => {
     setMenuOpen(false);
     setWhatWeDoOpen(false);
+    setGalleryOpen(false);
   };
-  const sectionHref = (section: string) => `${isAboutRoute ? "/" : ""}#${section}`;
+  const sectionHref = (section: string) => `${isNonHomeRoute ? "/" : ""}#${section}`;
 
   return (
     <>
@@ -459,7 +447,7 @@ export default function App() {
 
       <header className="site-header">
         <div className="container header-inner">
-          <a className="brand" href={isAboutRoute ? "/" : "#home"} aria-label={organizationName}>
+          <a className="brand" href={isNonHomeRoute ? "/" : "#home"} aria-label={organizationName}>
             <span className="brand-mark"><img src="/hsd-logo.png" alt="" /></span>
             <span className="brand-copy">
               <strong>{organizationName}</strong>
@@ -480,7 +468,6 @@ export default function App() {
           <nav className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Main navigation">
             <a href={sectionHref("home")} onClick={closeMenu}>{t.navHome}</a>
             <a href={sectionHref("about-home")} onClick={closeMenu}>{t.navAbout}</a>
-            <a href={sectionHref("gallery")} onClick={closeMenu}>{t.navGallery}</a>
             <div className={`nav-dropdown${whatWeDoOpen ? " is-open" : ""}`}>
               <button
                 className="nav-dropdown-trigger"
@@ -493,6 +480,20 @@ export default function App() {
               </button>
               <div className="nav-dropdown-menu">
                 <a href="/founder" onClick={closeMenu}>{t.navFounder}</a>
+              </div>
+            </div>
+            <div className={`nav-dropdown${galleryOpen ? " is-open" : ""}`}>
+              <button
+                className="nav-dropdown-trigger"
+                type="button"
+                aria-expanded={galleryOpen}
+                aria-haspopup="true"
+                onClick={() => setGalleryOpen((open) => !open)}
+              >
+                {t.navGallery}<ChevronDown size={14} aria-hidden="true" />
+              </button>
+              <div className="nav-dropdown-menu">
+                <a href={sectionHref("gallery")} onClick={closeMenu}>{t.navImpact}</a>
               </div>
             </div>
             <a href={sectionHref("events")} onClick={closeMenu}>{t.navEvents}</a>
@@ -705,25 +706,6 @@ export default function App() {
                 )}
               </div>
             </div>
-            {eventMemoryPhotos.length > 0 && (
-              <div className="event-memory-section">
-                <h3 className="list-heading"><CalendarDays size={18} />{language === "ta" ? "நிகழ்வுகளின் புகைப்படங்கள்" : "Photos from our events"}</h3>
-                <div className="event-memory-grid">
-                  {eventMemoryPhotos.map((image) => (
-                    <button
-                      className="gallery-card"
-                      key={image.id}
-                      type="button"
-                      onClick={() => setGalleryPreview(image)}
-                      aria-label={`${language === "ta" ? "படத்தை காண்க" : "View image"}: ${localize(image, language)}`}
-                    >
-                      <img src={image.imageUrl} alt={localize(image, language)} loading="lazy" />
-                      <span className="gallery-caption">{localize(image, language)}<small>{language === "ta" ? image.category.nameTa : image.category.nameEn}</small></span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </section>
 
@@ -737,7 +719,7 @@ export default function App() {
             </div>
             {bootstrap?.gallery.length ? (
               <div className="gallery-grid">
-                {bootstrap.gallery.slice(0, 4).map((image) => (
+                {bootstrap.gallery.map((image) => (
                   <button
                     className="gallery-card"
                     key={image.id}
@@ -847,12 +829,12 @@ export default function App() {
 
       <footer className="site-footer">
         <div className="container footer-main">
-          <a className="brand brand-footer" href={isAboutRoute ? "/" : "#home"}>
+          <a className="brand brand-footer" href={isNonHomeRoute ? "/" : "#home"}>
             <span className="brand-mark"><img src="/hsd-logo.png" alt="" /></span>
             <span className="brand-copy"><strong>{organizationName}</strong><small>{t.footerTagline}</small></span>
           </a>
           <p>{t.trustBody}</p>
-          <a className="footer-top" href={isAboutRoute ? "#about" : "#home"}>{t.backToTop}<ArrowUpRight size={15} /></a>
+          <a className="footer-top" href={isNonHomeRoute ? "/" : "#home"}>{t.backToTop}<ArrowUpRight size={15} /></a>
         </div>
         <div className="container footer-details">
           <div className="footer-detail-group">
@@ -888,7 +870,7 @@ export default function App() {
         </div>
         <div className="container footer-bottom">
           <span>© {new Date().getFullYear()} {organizationName}</span>
-          <a className="footer-admin-link" href="/admin">Admin portal</a>
+          <a className="footer-admin-link" href="/login">Team portal sign in</a>
           <span>{t.healthNote}</span>
         </div>
       </footer>

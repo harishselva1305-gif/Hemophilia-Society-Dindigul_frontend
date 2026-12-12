@@ -1079,6 +1079,192 @@
   }
 }
 
+.portal-management-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, .82fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.portal-form {
+  padding: 22px;
+}
+
+.portal-form .admin-field select,
+.portal-form .admin-field textarea,
+.portal-task-row select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #dfe5eb;
+  border-radius: 9px;
+  outline: 0;
+  color: #152b42;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+}
+
+.portal-form .admin-field textarea {
+  resize: vertical;
+}
+
+.portal-form .admin-primary-button {
+  margin-top: 3px;
+}
+
+.portal-account-list,
+.portal-task-list,
+.portal-application-list,
+.portal-update-list {
+  display: grid;
+}
+
+.portal-account-row,
+.portal-task-row,
+.portal-application-row,
+.portal-update-list article {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 19px;
+  border-bottom: 1px solid #edf0f3;
+}
+
+.portal-account-row:last-child,
+.portal-task-row:last-child,
+.portal-application-row:last-child,
+.portal-update-list article:last-child {
+  border-bottom: 0;
+}
+
+.portal-account-row > div,
+.portal-application-person,
+.portal-task-row > div,
+.portal-update-list article > div {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+}
+
+.portal-account-row strong,
+.portal-task-row strong,
+.portal-application-row strong,
+.portal-update-list strong {
+  color: #263c51;
+  font-size: 12px;
+}
+
+.portal-account-row small,
+.portal-task-row small,
+.portal-application-row small,
+.portal-update-list small {
+  color: #8995a3;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.portal-task-row {
+  align-items: flex-start;
+}
+
+.portal-task-row p,
+.portal-update-list p {
+  margin: 3px 0;
+  color: #637387;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.portal-task-row select {
+  width: 145px;
+  flex: 0 0 145px;
+}
+
+.portal-application-row > .admin-avatar {
+  width: 38px;
+  height: 38px;
+  flex-basis: 38px;
+}
+
+.portal-application-row > small {
+  min-width: 75px;
+}
+
+.portal-update-date,
+.portal-announcement-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border-radius: 11px;
+  color: #0f766e;
+  background: #e8f5f3;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.portal-announcement-mark {
+  color: #477a9e;
+  background: #edf5fb;
+}
+
+.portal-stat-grid {
+  margin-bottom: 20px;
+}
+
+.admin-stat-grid.portal-stat-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.portal-dashboard-stack {
+  display: grid;
+  gap: 20px;
+}
+
+.admin-empty-state {
+  padding: 28px 20px;
+  color: #8995a3;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 1080px) {
+  .portal-management-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-stat-grid.portal-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .portal-account-row,
+  .portal-task-row,
+  .portal-application-row {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+
+  .portal-account-row > div,
+  .portal-task-row > div,
+  .portal-application-person {
+    min-width: calc(100% - 58px);
+  }
+
+  .portal-task-row select {
+    width: 100%;
+    flex-basis: 100%;
+  }
+
+  .portal-application-row > small {
+    display: none;
+  }
+}
+
 .admin-qr-preview {
   display: flex;
   width: fit-content;

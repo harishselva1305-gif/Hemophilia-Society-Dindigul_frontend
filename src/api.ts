@@ -33,12 +33,25 @@ export interface Announcement {
 
 export interface GalleryImage {
   id: string;
+  categoryId?: string;
   titleEn: string;
   titleTa: string;
   descriptionEn?: string | null;
   descriptionTa?: string | null;
   imageUrl: string;
-  category: { nameEn: string; nameTa: string };
+  category: { id?: string; nameEn: string; nameTa: string };
+}
+
+export interface GalleryCategory {
+  id: string;
+  nameEn: string;
+  nameTa: string;
+  slug: string;
+}
+
+export interface AdminGallery {
+  images: GalleryImage[];
+  categories: GalleryCategory[];
 }
 
 export interface MembershipType {
@@ -152,11 +165,12 @@ export interface AdminUser {
   id: string;
   email: string;
   name: string;
-  role: "ADMIN" | "SUPER_ADMIN";
+  role: "ADMIN" | "SUPER_ADMIN" | "RECRUITER" | "EMPLOYEE";
 }
 
 export interface AdminMember {
   id: string;
+  referenceNumber?: string;
   fullName: string;
   email: string;
   mobile: string;
@@ -202,14 +216,55 @@ export interface AdminSettings {
 
 export interface AdminDashboard {
   totalMembers: number;
+  pendingMembers: number;
   totalDonations: number;
   successfulDonations: number;
   pendingDonations: number;
   upcomingEvents: number;
+  completedEvents: number;
   galleryImages: number;
+  unreadContacts: number;
+  publishedAnnouncements: number;
   raisedPaise: number;
   recentMembers: AdminMember[];
   recentDonations: AdminDonation[];
+}
+
+export interface RecruiterDashboard {
+  totalMembers: number;
+  pendingMembers: number;
+  approvedMembers: number;
+  upcomingEvents: number;
+  recentApplications: AdminMember[];
+}
+
+export interface TeamAccount {
+  id: string;
+  name: string;
+  email: string;
+  isActive: boolean;
+  createdAt: string;
+  role: { name: "RECRUITER" | "EMPLOYEE" };
+}
+
+export interface WorkTask {
+  id: string;
+  title: string;
+  description: string;
+  status: "TODO" | "IN_PROGRESS" | "COMPLETED";
+  dueDate: string | null;
+  createdAt: string;
+  assignee: { id: string; name: string; email: string; role: { name: string } };
+  creator: { id: string; name: string };
+}
+
+export interface EmployeeDashboard {
+  tasks: WorkTask[];
+  todo: number;
+  inProgress: number;
+  completed: number;
+  upcomingEvents: SocietyEvent[];
+  announcements: Announcement[];
 }
 
 interface Paginated<T> {
@@ -234,6 +289,44 @@ export function adminLogout() {
 
 export function getAdminDashboard() {
   return request<AdminDashboard>("/api/admin/dashboard");
+}
+
+export function getRecruiterDashboard() {
+  return request<RecruiterDashboard>("/api/recruiter/dashboard");
+}
+
+export function getEmployeeDashboard() {
+  return request<EmployeeDashboard>("/api/employee/dashboard");
+}
+
+export function getTeamAccounts() {
+  return request<TeamAccount[]>("/api/admin/users");
+}
+
+export function createTeamAccount(input: { name: string; email: string; password: string; role: "RECRUITER" | "EMPLOYEE" }) {
+  return request<TeamAccount>("/api/admin/users", { method: "POST", body: JSON.stringify(input) });
+}
+
+export function setTeamAccountActive(id: string, isActive: boolean) {
+  return request<TeamAccount>(`/api/admin/users/${encodeURIComponent(id)}/active`, {
+    method: "PATCH",
+    body: JSON.stringify({ isActive }),
+  });
+}
+
+export function getAdminTasks() {
+  return request<WorkTask[]>("/api/admin/tasks");
+}
+
+export function createAdminTask(input: { title: string; description: string; assigneeId: string; dueDate?: string }) {
+  return request<WorkTask>("/api/admin/tasks", { method: "POST", body: JSON.stringify(input) });
+}
+
+export function updateOwnTaskStatus(id: string, status: WorkTask["status"]) {
+  return request<WorkTask>(`/api/employee/tasks/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
 }
 
 export function getAdminEvents() {
@@ -261,6 +354,28 @@ export function saveAdminEvent(event: SocietyEvent) {
 
 export function deleteAdminEvent(id: string) {
   return request<{ ok: boolean }>(`/api/events/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+export function getAdminGallery() {
+  return request<AdminGallery>("/api/gallery");
+}
+
+export function createAdminGalleryImage(input: {
+  categoryId: string;
+  titleEn: string;
+  titleTa: string;
+  descriptionEn: string;
+  descriptionTa: string;
+  imageUrl: string;
+}) {
+  return request<GalleryImage>("/api/gallery", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteAdminGalleryImage(id: string) {
+  return request<{ ok: boolean }>(`/api/gallery/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
 export async function getAdminMembers(page: number, status: string) {

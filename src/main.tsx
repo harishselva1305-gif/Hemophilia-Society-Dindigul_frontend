@@ -10,8 +10,11 @@ if (!rootElement) {
   throw new Error("The frontend root element was not found.");
 }
 
+const path = window.location.pathname;
+const isPortalRoute = path === "/login" || ["/admin", "/recruiter", "/employee"].some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
-    {window.location.pathname.startsWith("/admin") ? <AdminApp /> : <App />}
+    {isPortalRoute ? <AdminApp /> : <App />}
   </React.StrictMode>,
 );

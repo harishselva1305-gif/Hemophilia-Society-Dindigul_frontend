@@ -2,10 +2,14 @@ import { Fragment, useEffect, useState, type FormEvent, type ReactNode } from "r
 import {
   ArrowDownRight,
   ArrowRight,
+  BriefcaseBusiness,
   CalendarDays,
   Check,
+  CheckCircle2,
+  ClipboardList,
   CircleDollarSign,
   HeartPulse,
+  ImagePlus,
   LayoutDashboard,
   LoaderCircle,
   LogOut,
@@ -14,6 +18,7 @@ import {
   Settings2,
   ShieldCheck,
   Trash2,
+  UserPlus,
   UsersRound,
   X,
 } from "lucide-react";
@@ -21,35 +26,67 @@ import {
   ApiError,
   adminLogin,
   adminLogout,
+  createAdminTask,
+  createAdminGalleryImage,
+  createTeamAccount,
   getAdminDashboard,
   getAdminDonations,
   getAdminEvents,
+  getAdminGallery,
   getAdminMembers,
   getAdminSettings,
+  getAdminTasks,
   getAdminUser,
+  getEmployeeDashboard,
+  getRecruiterDashboard,
+  getTeamAccounts,
   deleteAdminEvent,
+  deleteAdminGalleryImage,
   saveAdminEvent,
   saveAdminSettings,
   setAdminMemberStatus,
+  setTeamAccountActive,
+  updateOwnTaskStatus,
   uploadAdminImage,
   type AdminDashboard,
   type AdminDonation,
+  type AdminGallery,
   type AdminMember,
   type AdminSettings,
   type AdminUser,
+  type EmployeeDashboard,
+  type RecruiterDashboard,
   type SocietyEvent,
+  type TeamAccount,
+  type WorkTask,
 } from "../api";
 import "./admin.css";
 
-type AdminPage = "overview" | "members" | "donations" | "events" | "settings";
+type AdminPage = "overview" | "members" | "donations" | "events" | "gallery" | "settings" | "team" | "tasks";
 
 const pageDetails: Record<AdminPage, { title: string; description: string }> = {
   overview: { title: "Dashboard", description: "A quick view of your society's activity." },
   members: { title: "Membership applications", description: "Review and update member applications." },
   donations: { title: "Donations", description: "Review donations and verify manual UPI payments." },
   events: { title: "Events", description: "Create and update public events with pictures and descriptions." },
+  gallery: { title: "Gallery", description: "Add photos that appear in Moments of Impact on the public website." },
   settings: { title: "Donation settings", description: "Manage the UPI ID and QR code shown to donors." },
+  team: { title: "Team accounts", description: "Create and manage membership coordinators and employee accounts." },
+  tasks: { title: "Assigned work", description: "Create and track tasks assigned to active team members." },
 };
+
+const rolePaths: Record<AdminUser["role"], string> = {
+  SUPER_ADMIN: "/admin/dashboard",
+  ADMIN: "/admin/dashboard",
+  RECRUITER: "/recruiter/dashboard",
+  EMPLOYEE: "/employee/dashboard",
+};
+
+function adminPageFromPath(): AdminPage {
+  const section = window.location.pathname.split("/")[2];
+  if (section === "members" || section === "donations" || section === "events" || section === "gallery" || section === "settings" || section === "team" || section === "tasks") return section;
+  return "overview";
+}
 
 export default function AdminApp() {
   const [user, setUser] = useState<AdminUser | null>(null);
@@ -58,11 +95,19 @@ export default function AdminApp() {
 
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = "Admin Portal | Hemophilia Society Dindigul";
+    document.title = "Team Portal | Hemophilia Society Dindigul";
     return () => {
       document.title = previousTitle;
     };
   }, []);
+
+  useEffect(() => {
+    if (!authReady || !user) return;
+    const expectedPrefix = rolePaths[user.role].split("/")[1];
+    if (!window.location.pathname.startsWith(`/${expectedPrefix}`)) {
+      window.location.replace(rolePaths[user.role]);
+    }
+  }, [authReady, user]);
 
   useEffect(() => {
     let active = true;
@@ -86,7 +131,7 @@ export default function AdminApp() {
 
   async function handleLogin(email: string, password: string) {
     const response = await adminLogin(email, password);
-    setUser(response.user);
+    window.location.replace(rolePaths[response.user.role]);
     setAuthError("");
   }
 
@@ -112,6 +157,13 @@ export default function AdminApp() {
   if (!user) {
     return <LoginPage initialError={authError} onLogin={handleLogin} />;
   }
+
+  if (!window.location.pathname.startsWith(`/${rolePaths[user.role].split("/")[1]}`)) {
+    return <div className="admin-loading-screen" role="status"><LoaderCircle size={25} className="admin-spinner" /><span>Opening your workspace…</span></div>;
+  }
+
+  if (user.role === "RECRUITER") return <RecruiterPortal user={user} onLogout={handleLogout} />;
+  if (user.role === "EMPLOYEE") return <EmployeePortal user={user} onLogout={handleLogout} />;
 
   return <AdminPortal user={user} authError={authError} onLogout={handleLogout} />;
 }
@@ -149,9 +201,9 @@ function LoginPage({
           <span><strong>HSD</strong><small>Hemophilia Society Dindigul</small></span>
         </a>
         <div className="admin-login-message">
-          <span className="admin-eyebrow"><span /> ADMINISTRATION</span>
+          <span className="admin-eyebrow"><span /> HSD TEAM WORKSPACE</span>
           <h1>Care, community<br />and a little more<br /><em>organized.</em></h1>
-          <p>Manage membership requests, donations, and society updates from one secure place.</p>
+          <p>One secure sign-in for administrators, membership coordinators, and society team members.</p>
         </div>
         <div className="admin-login-foot"><ShieldCheck size={17} /> Secure access for authorized society administrators</div>
       </section>
@@ -161,8 +213,8 @@ function LoginPage({
           <a className="admin-back-link" href="/">← Back to website</a>
           <div className="admin-login-icon"><ShieldCheck size={23} /></div>
           <p className="admin-eyebrow">WELCOME BACK</p>
-          <h2>Admin sign in</h2>
-          <p className="admin-login-description">Use your administrator account to continue.</p>
+          <h2>Portal sign in</h2>
+          <p className="admin-login-description">Sign in with your HSD team account. Your role opens the right workspace.</p>
 
           <label className="admin-field">
             <span>Email address</span>
@@ -208,13 +260,16 @@ function AdminPortal({
   authError: string;
   onLogout: () => Promise<void>;
 }) {
-  const [page, setPage] = useState<AdminPage>("overview");
+  const [page, setPage] = useState<AdminPage>(adminPageFromPath);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [dashboard, setDashboard] = useState<AdminDashboard | null>(null);
   const [members, setMembers] = useState<AdminMember[]>([]);
   const [donations, setDonations] = useState<AdminDonation[]>([]);
   const [events, setEvents] = useState<SocietyEvent[]>([]);
+  const [gallery, setGallery] = useState<AdminGallery>({ images: [], categories: [] });
   const [adminSettings, setAdminSettings] = useState<AdminSettings | null>(null);
+  const [teamAccounts, setTeamAccounts] = useState<TeamAccount[]>([]);
+  const [adminTasks, setAdminTasks] = useState<WorkTask[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
   const [total, setTotal] = useState(0);
@@ -248,6 +303,18 @@ function AdminPortal({
         } else if (page === "events") {
           const result = await getAdminEvents();
           if (active) setEvents(result);
+        } else if (page === "gallery") {
+          const result = await getAdminGallery();
+          if (active) setGallery(result);
+        } else if (page === "team") {
+          const result = await getTeamAccounts();
+          if (active) setTeamAccounts(result);
+        } else if (page === "tasks") {
+          const [tasksResult, accountsResult] = await Promise.all([getAdminTasks(), getTeamAccounts()]);
+          if (active) {
+            setAdminTasks(tasksResult);
+            setTeamAccounts(accountsResult);
+          }
         } else {
           const result = await getAdminDonations(pageNumber, statusFilter);
           if (active) {
@@ -268,8 +335,20 @@ function AdminPortal({
     };
   }, [page, pageNumber, refreshKey, statusFilter]);
 
+  useEffect(() => {
+    const onPopState = () => {
+      setPage(adminPageFromPath());
+      setStatusFilter("");
+      setPageNumber(1);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
   function navigate(nextPage: AdminPage) {
     setPage(nextPage);
+    const path = nextPage === "overview" ? "/admin/dashboard" : `/admin/${nextPage}`;
+    if (window.location.pathname !== path) window.history.pushState({}, "", path);
     setStatusFilter("");
     setPageNumber(1);
     setMobileMenuOpen(false);
@@ -336,6 +415,9 @@ function AdminPortal({
           <NavItem active={page === "members"} icon={<UsersRound size={18} />} onClick={() => navigate("members")}>Memberships</NavItem>
           <NavItem active={page === "donations"} icon={<CircleDollarSign size={18} />} onClick={() => navigate("donations")}>Donations</NavItem>
           <NavItem active={page === "events"} icon={<CalendarDays size={18} />} onClick={() => navigate("events")}>Events</NavItem>
+          <NavItem active={page === "gallery"} icon={<ImagePlus size={18} />} onClick={() => navigate("gallery")}>Gallery</NavItem>
+          <NavItem active={page === "tasks"} icon={<ClipboardList size={18} />} onClick={() => navigate("tasks")}>Assigned work</NavItem>
+          <NavItem active={page === "team"} icon={<UsersRound size={18} />} onClick={() => navigate("team")}>Team accounts</NavItem>
           <NavItem active={page === "settings"} icon={<Settings2 size={18} />} onClick={() => navigate("settings")}>Donation settings</NavItem>
         </nav>
         <div className="admin-sidebar-bottom">
@@ -401,6 +483,14 @@ function AdminPortal({
               onError={setError}
             />
           )}
+          {!loading && page === "gallery" && (
+            <GallerySection
+              gallery={gallery}
+              onError={setError}
+              onCreated={(image) => setGallery((current) => ({ ...current, images: [image, ...current.images] }))}
+              onDeleted={(id) => setGallery((current) => ({ ...current, images: current.images.filter((image) => image.id !== id) }))}
+            />
+          )}
           {!loading && page === "settings" && adminSettings && (
             <DonationSettings
               settings={adminSettings}
@@ -412,10 +502,342 @@ function AdminPortal({
               onSave={() => void saveSettings()}
             />
           )}
+          {!loading && page === "team" && (
+            <TeamAccountsSection
+              accounts={teamAccounts}
+              onCreate={async (input) => {
+                const created = await createTeamAccount(input);
+                setTeamAccounts((current) => [created, ...current]);
+              }}
+              onToggle={async (account) => {
+                const updated = await setTeamAccountActive(account.id, !account.isActive);
+                setTeamAccounts((current) => current.map((item) => item.id === updated.id ? updated : item));
+              }}
+              onError={setError}
+            />
+          )}
+          {!loading && page === "tasks" && (
+            <TasksSection
+              tasks={adminTasks}
+              employees={teamAccounts.filter((account) => account.role.name === "EMPLOYEE" && account.isActive)}
+              onCreate={async (input) => {
+                const created = await createAdminTask(input);
+                setAdminTasks((current) => [created, ...current]);
+              }}
+              onError={setError}
+            />
+          )}
         </main>
       </div>
     </div>
   );
+}
+
+function PortalFrame({
+  user,
+  portalName,
+  active,
+  items,
+  onNavigate,
+  onLogout,
+  children,
+}: {
+  user: AdminUser;
+  portalName: string;
+  active: string;
+  items: Array<{ id: string; label: string; icon: ReactNode }>;
+  onNavigate: (id: string) => void;
+  onLogout: () => Promise<void>;
+  children: ReactNode;
+}) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  return (
+    <div className="admin-shell">
+      {mobileMenuOpen && <button className="admin-sidebar-scrim" aria-label="Close navigation" onClick={() => setMobileMenuOpen(false)} />}
+      <aside className={`admin-sidebar${mobileMenuOpen ? " is-open" : ""}`}>
+        <a className="admin-brand admin-brand-sidebar" href="/">
+          <span className="admin-brand-mark"><img src="/hsd-logo.png" alt="" /></span>
+          <span><strong>HSD Team</strong><small>{portalName}</small></span>
+        </a>
+        <div className="admin-nav-label">{portalName.toUpperCase()}</div>
+        <nav className="admin-side-nav" aria-label={`${portalName} navigation`}>
+          {items.map((item) => <NavItem key={item.id} active={active === item.id} icon={item.icon} onClick={() => { onNavigate(item.id); setMobileMenuOpen(false); }}>{item.label}</NavItem>)}
+        </nav>
+        <div className="admin-sidebar-bottom">
+          <a href="/" className="admin-public-link"><ArrowDownRight size={16} /> View public website</a>
+          <div className="admin-user-card">
+            <span className="admin-avatar">{user.name.slice(0, 1).toUpperCase()}</span>
+            <span className="admin-user-meta"><strong>{user.name}</strong><small>{portalName}</small></span>
+            <button type="button" className="admin-icon-button" aria-label="Sign out" onClick={() => void onLogout()}><LogOut size={17} /></button>
+          </div>
+        </div>
+      </aside>
+      <div className="admin-main">
+        <header className="admin-topbar">
+          <button type="button" className="admin-mobile-menu" aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} onClick={() => setMobileMenuOpen((open) => !open)}>
+            {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
+          <div className="admin-breadcrumb">HSD <span>/</span> {portalName}</div>
+          <div className="admin-topbar-right"><span className="admin-online-dot" /> {portalName}<span className="admin-top-avatar">{user.name.slice(0, 1).toUpperCase()}</span></div>
+        </header>
+        <main className="admin-content">{children}</main>
+      </div>
+    </div>
+  );
+}
+
+function TeamAccountsSection({ accounts, onCreate, onToggle, onError }: {
+  accounts: TeamAccount[];
+  onCreate: (input: { name: string; email: string; password: string; role: "RECRUITER" | "EMPLOYEE" }) => Promise<void>;
+  onToggle: (account: TeamAccount) => Promise<void>;
+  onError: (error: string) => void;
+}) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState<"RECRUITER" | "EMPLOYEE">("RECRUITER");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    onError("");
+    try {
+      await onCreate({ name: name.trim(), email: email.trim(), password, role });
+      setName(""); setEmail(""); setPassword("");
+    } catch (error) {
+      onError(error instanceof Error ? error.message : "Could not create the account.");
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <div className="portal-management-grid">
+      <section className="admin-panel portal-form-panel">
+        <div className="admin-panel-heading"><div><h2>Create a team account</h2><p>These credentials use the shared portal login.</p></div><UserPlus size={20} /></div>
+        <form className="portal-form" onSubmit={(event) => void submit(event)}>
+          <label className="admin-field"><span>Full name</span><input value={name} onChange={(event) => setName(event.target.value)} required minLength={2} maxLength={120} /></label>
+          <label className="admin-field"><span>Email address</span><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={200} /></label>
+          <label className="admin-field"><span>Temporary password (12+ characters)</span><input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={12} maxLength={200} autoComplete="new-password" /></label>
+          <label className="admin-field"><span>Portal role</span><select value={role} onChange={(event) => setRole(event.target.value as typeof role)}><option value="RECRUITER">Membership coordinator</option><option value="EMPLOYEE">Employee / volunteer</option></select></label>
+          <button className="admin-primary-button" type="submit" disabled={busy}>{busy ? "Creating…" : "Create account"}<ArrowRight size={16} /></button>
+        </form>
+      </section>
+      <section className="admin-panel">
+        <div className="admin-panel-heading"><div><h2>Team accounts</h2><p>{accounts.length} coordinator and employee accounts</p></div></div>
+        {accounts.length ? <div className="portal-account-list">{accounts.map((account) => <article className="portal-account-row" key={account.id}><span className="admin-avatar">{account.name.slice(0, 1).toUpperCase()}</span><div><strong>{account.name}</strong><small>{account.email} · {account.role.name === "RECRUITER" ? "Membership coordinator" : "Employee"}</small></div><span className={`admin-status ${account.isActive ? "status-approved" : "status-rejected"}`}>{account.isActive ? "Active" : "Inactive"}</span><button type="button" className="admin-text-button" onClick={() => void onToggle(account).catch((error: unknown) => onError(error instanceof Error ? error.message : "Could not update this account."))}>{account.isActive ? "Deactivate" : "Activate"}</button></article>)}</div> : <div className="admin-empty-state">No team accounts yet. Create one to enable coordinator or employee sign-in.</div>}
+      </section>
+    </div>
+  );
+}
+
+function TasksSection({ tasks, employees, onCreate, onError }: {
+  tasks: WorkTask[];
+  employees: TeamAccount[];
+  onCreate: (input: { title: string; description: string; assigneeId: string; dueDate?: string }) => Promise<void>;
+  onError: (error: string) => void;
+}) {
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [assigneeId, setAssigneeId] = useState("");
+  const [dueDate, setDueDate] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true); onError("");
+    try {
+      await onCreate({ title: title.trim(), description: description.trim(), assigneeId, dueDate: dueDate ? new Date(`${dueDate}T23:59:59`).toISOString() : "" });
+      setTitle(""); setDescription(""); setDueDate("");
+    } catch (error) { onError(error instanceof Error ? error.message : "Could not assign this task."); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <div className="portal-management-grid">
+      <section className="admin-panel portal-form-panel">
+        <div className="admin-panel-heading"><div><h2>Assign work</h2><p>Tasks appear in the employee's workspace.</p></div><ClipboardList size={20} /></div>
+        <form className="portal-form" onSubmit={(event) => void submit(event)}>
+          <label className="admin-field"><span>Task title</span><input value={title} onChange={(event) => setTitle(event.target.value)} required minLength={3} maxLength={160} /></label>
+          <label className="admin-field"><span>Instructions</span><textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={4} maxLength={2000} /></label>
+          <label className="admin-field"><span>Assign to</span><select value={assigneeId} onChange={(event) => setAssigneeId(event.target.value)} required><option value="">Select an active employee</option>{employees.map((employee) => <option value={employee.id} key={employee.id}>{employee.name} · {employee.email}</option>)}</select></label>
+          <label className="admin-field"><span>Due date (optional)</span><input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} /></label>
+          <button className="admin-primary-button" type="submit" disabled={busy || !employees.length}>{busy ? "Assigning…" : employees.length ? "Assign task" : "Create an employee account first"}<ArrowRight size={16} /></button>
+        </form>
+      </section>
+      <section className="admin-panel">
+        <div className="admin-panel-heading"><div><h2>Team work queue</h2><p>{tasks.length} recent assigned tasks</p></div></div>
+        {tasks.length ? <div className="portal-task-list">{tasks.map((task) => <article className="portal-task-row" key={task.id}><div><strong>{task.title}</strong><p>{task.description || "No extra instructions."}</p><small>Assigned to {task.assignee.name}{task.dueDate ? ` · Due ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(task.dueDate))}` : ""}</small></div><span className={`admin-status task-status-${task.status.toLowerCase().replace("_", "-")}`}>{task.status.replace("_", " ")}</span></article>)}</div> : <div className="admin-empty-state">No assigned work yet.</div>}
+      </section>
+    </div>
+  );
+}
+
+type TeamPortalPage = "dashboard" | "members" | "events" | "tasks" | "updates";
+
+function teamPageFromPath(allowed: TeamPortalPage[]): TeamPortalPage {
+  const section = window.location.pathname.split("/")[2] as TeamPortalPage | undefined;
+  return section && allowed.includes(section) ? section : "dashboard";
+}
+
+function RecruiterPortal({ user, onLogout }: { user: AdminUser; onLogout: () => Promise<void> }) {
+  const allowed: TeamPortalPage[] = ["dashboard", "members", "events"];
+  const [page, setPage] = useState<TeamPortalPage>(() => teamPageFromPath(allowed));
+  const [dashboard, setDashboard] = useState<RecruiterDashboard | null>(null);
+  const [members, setMembers] = useState<AdminMember[]>([]);
+  const [events, setEvents] = useState<SocietyEvent[]>([]);
+  const [statusFilter, setStatusFilter] = useState("PENDING");
+  const [pageNumber, setPageNumber] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [workingId, setWorkingId] = useState("");
+  const pageNames: Record<TeamPortalPage, string> = { dashboard: "Dashboard", members: "Membership applications", events: "Community events", tasks: "My tasks", updates: "Updates" };
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true); setError("");
+    const load = async () => {
+      try {
+        if (page === "members") {
+          const result = await getAdminMembers(pageNumber, statusFilter);
+          if (active) { setMembers(result.items); setTotal(result.total); }
+        } else if (page === "events") {
+          const result = await getAdminEvents();
+          if (active) setEvents(result);
+        } else {
+          const result = await getRecruiterDashboard();
+          if (active) setDashboard(result);
+        }
+      } catch (loadError) { if (active) setError(loadError instanceof Error ? loadError.message : "Could not load this workspace."); }
+      finally { if (active) setLoading(false); }
+    };
+    void load();
+    return () => { active = false; };
+  }, [page, pageNumber, refreshKey, statusFilter]);
+
+  useEffect(() => {
+    const onPopState = () => { setPage(teamPageFromPath(allowed)); setPageNumber(1); };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  function navigate(next: TeamPortalPage) {
+    setPage(next); setPageNumber(1); setError("");
+    const path = `/recruiter/${next}`;
+    if (window.location.pathname !== path) window.history.pushState({}, "", path);
+  }
+
+  async function updateStatus(member: AdminMember, status: AdminMember["status"]) {
+    setWorkingId(member.id); setError("");
+    try { await setAdminMemberStatus(member.id, status); setRefreshKey((value) => value + 1); }
+    catch (actionError) { setError(actionError instanceof Error ? actionError.message : "Could not update this application."); }
+    finally { setWorkingId(""); }
+  }
+
+  const navItems = [
+    { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard size={18} /> },
+    { id: "members", label: "Memberships", icon: <UsersRound size={18} /> },
+    { id: "events", label: "Community events", icon: <CalendarDays size={18} /> },
+  ];
+
+  return <PortalFrame user={user} portalName="Membership Coordinator" active={page} items={navItems} onNavigate={(id) => navigate(id as TeamPortalPage)} onLogout={onLogout}>
+    <PortalPageHeading title={pageNames[page]} description={page === "dashboard" ? "Review new membership requests and keep community activities moving." : page === "members" ? "Review and update membership applications." : "Manage events and community activities."} />
+    {error && <p className="admin-alert admin-content-alert" role="alert">{error}</p>}
+    {loading ? <div className="admin-section-loading" role="status"><LoaderCircle size={19} className="admin-spinner" /> Loading your workspace…</div> : <>
+      {page === "dashboard" && dashboard && <>
+        <section className="admin-stat-grid portal-stat-grid">
+          <StatCard label="Total members" value={dashboard.totalMembers.toLocaleString("en-IN")} icon={<UsersRound size={20} />} tone="blue" />
+          <StatCard label="Pending applications" value={dashboard.pendingMembers.toLocaleString("en-IN")} icon={<ClipboardList size={20} />} tone="gold" />
+          <StatCard label="Approved members" value={dashboard.approvedMembers.toLocaleString("en-IN")} icon={<CheckCircle2 size={20} />} tone="green" />
+          <StatCard label="Upcoming events" value={dashboard.upcomingEvents.toLocaleString("en-IN")} icon={<CalendarDays size={20} />} tone="red" />
+        </section>
+        <section className="admin-panel">
+          <div className="admin-panel-heading"><div><h2>New membership applications</h2><p>Review the latest requests sent to the society.</p></div><button className="admin-text-button" type="button" onClick={() => navigate("members")}>All applications <ArrowRight size={16} /></button></div>
+          {dashboard.recentApplications.length ? <div className="portal-application-list">{dashboard.recentApplications.map((member) => <article className="portal-application-row" key={member.id}><div className="admin-avatar">{member.fullName.slice(0, 1).toUpperCase()}</div><div className="portal-application-person"><strong>{member.fullName}</strong><small>{member.membershipType.nameEn} · {member.email} · {member.mobile}</small></div><small>{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(member.createdAt))}</small><button className="admin-action-button approve" type="button" disabled={workingId === member.id} onClick={() => void updateStatus(member, "APPROVED")}>Approve</button><button className="admin-action-button reject" type="button" disabled={workingId === member.id} onClick={() => void updateStatus(member, "REJECTED")}>Reject</button></article>)}</div> : <div className="admin-empty-state">No pending applications right now.</div>}
+        </section>
+      </>}
+      {page === "members" && <MembersSection members={members} filter={statusFilter} page={pageNumber} pageCount={Math.max(1, Math.ceil(total / 10))} workingId={workingId} onFilter={(filter) => { setStatusFilter(filter); setPageNumber(1); }} onPage={setPageNumber} onStatus={(member, status) => void updateStatus(member, status)} />}
+      {page === "events" && <EventsSection events={events} onChanged={() => setRefreshKey((value) => value + 1)} onError={setError} />}
+    </>}
+  </PortalFrame>;
+}
+
+function EmployeePortal({ user, onLogout }: { user: AdminUser; onLogout: () => Promise<void> }) {
+  const allowed: TeamPortalPage[] = ["dashboard", "tasks", "events", "updates"];
+  const [page, setPage] = useState<TeamPortalPage>(() => teamPageFromPath(allowed));
+  const [dashboard, setDashboard] = useState<EmployeeDashboard | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [workingId, setWorkingId] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true); setError("");
+    void getEmployeeDashboard().then((result) => { if (active) setDashboard(result); })
+      .catch((loadError: unknown) => { if (active) setError(loadError instanceof Error ? loadError.message : "Could not load your workspace."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => setPage(teamPageFromPath(allowed));
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  function navigate(next: TeamPortalPage) {
+    setPage(next); setError("");
+    const path = `/employee/${next}`;
+    if (window.location.pathname !== path) window.history.pushState({}, "", path);
+  }
+
+  async function changeTaskStatus(task: WorkTask, status: WorkTask["status"]) {
+    setWorkingId(task.id); setError("");
+    try {
+      const updated = await updateOwnTaskStatus(task.id, status);
+      setDashboard((current) => current ? { ...current, tasks: current.tasks.map((item) => item.id === updated.id ? updated : item), todo: current.tasks.filter((item) => item.id === updated.id ? status === "TODO" : item.status === "TODO").length, inProgress: current.tasks.filter((item) => item.id === updated.id ? status === "IN_PROGRESS" : item.status === "IN_PROGRESS").length, completed: current.tasks.filter((item) => item.id === updated.id ? status === "COMPLETED" : item.status === "COMPLETED").length } : current);
+    } catch (actionError) { setError(actionError instanceof Error ? actionError.message : "Could not update this task."); }
+    finally { setWorkingId(""); }
+  }
+
+  const navItems = [
+    { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard size={18} /> },
+    { id: "tasks", label: "My tasks", icon: <ClipboardList size={18} /> },
+    { id: "events", label: "Community events", icon: <CalendarDays size={18} /> },
+    { id: "updates", label: "Announcements", icon: <BriefcaseBusiness size={18} /> },
+  ];
+
+  return <PortalFrame user={user} portalName="Team Member" active={page} items={navItems} onNavigate={(id) => navigate(id as TeamPortalPage)} onLogout={onLogout}>
+    <PortalPageHeading title={page === "dashboard" ? `Welcome, ${user.name}` : page === "tasks" ? "My assigned tasks" : page === "events" ? "Community events" : "Announcements"} description={page === "dashboard" ? "Your society work, upcoming events, and important updates in one place." : "Stay up to date with your HSD team workspace."} />
+    {error && <p className="admin-alert admin-content-alert" role="alert">{error}</p>}
+    {loading ? <div className="admin-section-loading" role="status"><LoaderCircle size={19} className="admin-spinner" /> Loading your workspace…</div> : dashboard && <>
+      {page === "dashboard" && <>
+        <section className="admin-stat-grid portal-stat-grid"><StatCard label="To do" value={dashboard.todo.toLocaleString("en-IN")} icon={<ClipboardList size={20} />} tone="blue" /><StatCard label="In progress" value={dashboard.inProgress.toLocaleString("en-IN")} icon={<LoaderCircle size={20} />} tone="gold" /><StatCard label="Completed" value={dashboard.completed.toLocaleString("en-IN")} icon={<CheckCircle2 size={20} />} tone="green" /><StatCard label="Upcoming events" value={dashboard.upcomingEvents.length.toLocaleString("en-IN")} icon={<CalendarDays size={20} />} tone="red" /></section>
+        <section className="admin-panel"><div className="admin-panel-heading"><div><h2>My assigned work</h2><p>Update each task as you make progress.</p></div><button className="admin-text-button" type="button" onClick={() => navigate("tasks")}>View all <ArrowRight size={16} /></button></div><EmployeeTaskList tasks={dashboard.tasks.slice(0, 5)} workingId={workingId} onStatus={changeTaskStatus} /></section>
+        <PortalEvents events={dashboard.upcomingEvents.slice(0, 3)} onViewAll={() => navigate("events")} />
+      </>}
+      {page === "tasks" && <EmployeeTaskList tasks={dashboard.tasks} workingId={workingId} onStatus={changeTaskStatus} />}
+      {page === "events" && <PortalEvents events={dashboard.upcomingEvents} />}
+      {page === "updates" && <PortalAnnouncements announcements={dashboard.announcements} />}
+    </>}
+  </PortalFrame>;
+}
+
+function PortalPageHeading({ title, description }: { title: string; description: string }) {
+  return <div className="admin-page-heading"><div><p className="admin-eyebrow">HEMOPHILIA SOCIETY DINDIGUL</p><h1>{title}</h1><p>{description}</p></div><span className="admin-date-chip"><CalendarDays size={16} /> {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date())}</span></div>;
+}
+
+function EmployeeTaskList({ tasks, workingId, onStatus }: { tasks: WorkTask[]; workingId: string; onStatus: (task: WorkTask, status: WorkTask["status"]) => void }) {
+  return <section className="admin-panel portal-task-panel"><div className="admin-panel-heading"><div><h2>Assigned tasks</h2><p>Work assigned by your society administrator.</p></div></div>{tasks.length ? <div className="portal-task-list">{tasks.map((task) => <article className="portal-task-row" key={task.id}><div><strong>{task.title}</strong><p>{task.description || "No extra instructions."}</p><small>{task.dueDate ? `Due ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(task.dueDate))}` : "No due date"} · Assigned by {task.creator.name}</small></div><select aria-label={`Update status for ${task.title}`} value={task.status} disabled={workingId === task.id} onChange={(event) => onStatus(task, event.target.value as WorkTask["status"])}><option value="TODO">To do</option><option value="IN_PROGRESS">In progress</option><option value="COMPLETED">Completed</option></select></article>)}</div> : <div className="admin-empty-state">No assigned tasks. Your administrator can add work to this page.</div>}</section>;
+}
+
+function PortalEvents({ events, onViewAll }: { events: SocietyEvent[]; onViewAll?: () => void }) {
+  return <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Upcoming community events</h2><p>Published events from the HSD website.</p></div>{onViewAll && <button className="admin-text-button" type="button" onClick={onViewAll}>View all <ArrowRight size={16} /></button>}</div>{events.length ? <div className="portal-update-list">{events.map((event) => <article key={event.id}><span className="portal-update-date">{new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(new Date(event.eventDate))}</span><div><strong>{event.titleEn}</strong><p>{event.descriptionEn}</p><small>{event.locationEn}</small></div></article>)}</div> : <div className="admin-empty-state">No upcoming events are published.</div>}</section>;
+}
+
+function PortalAnnouncements({ announcements }: { announcements: EmployeeDashboard["announcements"] }) {
+  return <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Latest announcements</h2><p>Updates shared by the HSD administration.</p></div></div>{announcements.length ? <div className="portal-update-list">{announcements.map((item) => <article key={item.id}><span className="portal-announcement-mark"><BriefcaseBusiness size={17} /></span><div><strong>{item.titleEn}</strong><p>{item.bodyEn}</p>{item.publishedAt && <small>{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(item.publishedAt))}</small>}</div></article>)}</div> : <div className="admin-empty-state">No announcements have been posted.</div>}</section>;
 }
 
 function NavItem({
@@ -441,9 +863,16 @@ function Overview({ dashboard, onNavigate }: { dashboard: AdminDashboard; onNavi
     <div className="admin-overview">
       <section className="admin-stat-grid" aria-label="Society summary">
         <StatCard label="Total members" value={dashboard.totalMembers.toLocaleString("en-IN")} icon={<UsersRound size={20} />} tone="blue" />
+        <StatCard label="Pending memberships" value={dashboard.pendingMembers.toLocaleString("en-IN")} icon={<ClipboardList size={20} />} tone="gold" />
         <StatCard label="Total donations" value={dashboard.totalDonations.toLocaleString("en-IN")} icon={<CircleDollarSign size={20} />} tone="green" />
+        <StatCard label="Successful donations" value={dashboard.successfulDonations.toLocaleString("en-IN")} icon={<CheckCircle2 size={20} />} tone="green" />
+        <StatCard label="Pending donations" value={dashboard.pendingDonations.toLocaleString("en-IN")} icon={<LoaderCircle size={20} />} tone="gold" />
         <StatCard label="Funds raised" value={formatMoney(dashboard.raisedPaise)} icon={<HeartPulse size={20} />} tone="red" />
         <StatCard label="Upcoming events" value={dashboard.upcomingEvents.toLocaleString("en-IN")} icon={<CalendarDays size={20} />} tone="gold" />
+        <StatCard label="Completed events" value={dashboard.completedEvents.toLocaleString("en-IN")} icon={<CheckCircle2 size={20} />} tone="green" />
+        <StatCard label="Unread messages" value={dashboard.unreadContacts.toLocaleString("en-IN")} icon={<BriefcaseBusiness size={20} />} tone="blue" />
+        <StatCard label="Gallery photos" value={dashboard.galleryImages.toLocaleString("en-IN")} icon={<Pencil size={20} />} tone="red" />
+        <StatCard label="Published announcements" value={dashboard.publishedAnnouncements.toLocaleString("en-IN")} icon={<BriefcaseBusiness size={20} />} tone="blue" />
       </section>
 
       <section className="admin-panel">
@@ -538,6 +967,90 @@ function DonationsSection({
       <DonationTable donations={donations} />
       <Pagination page={page} pageCount={pageCount} onPage={onPage} />
     </section>
+  );
+}
+
+function GallerySection({
+  gallery,
+  onCreated,
+  onDeleted,
+  onError,
+}: {
+  gallery: AdminGallery;
+  onCreated: (image: AdminGallery["images"][number]) => void;
+  onDeleted: (id: string) => void;
+  onError: (message: string) => void;
+}) {
+  const [uploading, setUploading] = useState(false);
+
+  async function uploadPhoto(file: File) {
+    setUploading(true);
+    onError("");
+    try {
+      const { url } = await uploadAdminImage(file);
+      const categoryId = gallery.categories[0]?.id;
+      if (!categoryId) throw new Error("No gallery category is available. Ask an administrator to seed the gallery categories.");
+      const fileTitle = file.name
+        .replace(/\.[^.]+$/, "")
+        .replace(/[_-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/\b\w/g, (letter) => letter.toUpperCase())
+        .slice(0, 180) || "Community moments";
+      const image = await createAdminGalleryImage({
+        categoryId,
+        titleEn: fileTitle,
+        titleTa: "சங்க நிகழ்வு",
+        descriptionEn: "",
+        descriptionTa: "",
+        imageUrl: url,
+      });
+      onCreated(image);
+    } catch (error) {
+      onError(error instanceof Error ? error.message : "Could not add this gallery photo.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function removePhoto(image: AdminGallery["images"][number]) {
+    if (!window.confirm(`Delete "${image.titleEn}" from the public gallery?`)) return;
+    try {
+      await deleteAdminGalleryImage(image.id);
+      onDeleted(image.id);
+    } catch (error) {
+      onError(error instanceof Error ? error.message : "Could not delete this gallery photo.");
+    }
+  }
+
+  return (
+    <div className="admin-events-layout">
+      <section className="admin-panel">
+        <div className="admin-panel-heading">
+          <div><h2>Moments of Impact</h2><p>Choose a photo to add it to the public gallery.</p></div>
+        </div>
+        <div className="admin-event-form">
+          <label className="admin-upload-control">
+            <input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadPhoto(file); event.target.value = ""; }} />
+            {uploading ? "Uploading photo…" : "Choose gallery photo"}
+          </label>
+        </div>
+      </section>
+
+      <section className="admin-panel">
+        <div className="admin-panel-heading"><div><h2>Gallery photos</h2><p>{gallery.images.length} photo(s); newest photos show first.</p></div></div>
+        <div className="admin-event-list">
+          {gallery.images.map((image) => (
+            <article className="admin-event-card" key={image.id}>
+              <img src={image.imageUrl} alt="" />
+              <div><strong>{image.titleEn}</strong><p>{image.titleTa}</p><small>{image.category.nameEn}</small></div>
+              <div className="admin-event-actions"><button type="button" aria-label={`Delete ${image.titleEn}`} onClick={() => void removePhoto(image)}><Trash2 size={15} /> Delete</button></div>
+            </article>
+          ))}
+          {gallery.images.length === 0 && <p className="admin-empty-state">No gallery photos yet. Add one above to show it in Moments of Impact.</p>}
+        </div>
+      </section>
+    </div>
   );
 }
 

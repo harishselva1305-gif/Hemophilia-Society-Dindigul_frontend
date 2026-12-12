@@ -5958,6 +5958,14 @@ body {
 
 .gallery-section {
   padding: 84px 0;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  scroll-margin-top: 84px;
+}
+
+.gallery-section > .container {
+  width: 100%;
 }
 
 .gallery-grid {
@@ -6270,6 +6278,23 @@ html[data-theme="dark"] .donation-section,
 html[data-theme="dark"] .membership-section {
   color: #eaf4f7;
   background: #102a43;
+}
+
+.gallery-section .section-top {
+  justify-content: center;
+  text-align: center;
+}
+
+.gallery-card:only-child {
+  grid-column: 2 / span 2;
+  grid-row: span 2;
+}
+
+@media (max-width: 760px) {
+  .gallery-card:only-child {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
 }
 
 html[data-theme="dark"] .hero,
